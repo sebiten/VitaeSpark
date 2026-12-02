@@ -2,9 +2,9 @@ import { MarketingPage } from "@/components/seo/MarketingPage";
 import { buildMetadata } from "@/lib/seo";
 
 export const metadata = buildMetadata({
-  title: "CV para Seguridad sin Experiencia: Ejemplo y Habilidades",
+  title: "Hoja de vida de vigilante sin experiencia: ejemplo de CV",
   description:
-    "Crea un CV para seguridad sin experiencia con ejemplo de perfil, habilidades de vigilancia, atención y formato profesional listo para descargar.",
+    "Adapta un ejemplo de hoja de vida de vigilante sin experiencia. Mira cómo escribir tu perfil laboral y presentar voluntariado, cursos y disponibilidad.",
   path: "/cv-para-seguridad-sin-experiencia",
   keywords: [
     "cv para seguridad sin experiencia",
@@ -18,10 +18,17 @@ export const metadata = buildMetadata({
 export default function CvParaSeguridadSinExperienciaPage() {
   return (
     <MarketingPage
+      prioritizeExample
+      ctaLabel="Crear mi CV de vigilante"
       path="/cv-para-seguridad-sin-experiencia"
       eyebrow="CV sin experiencia"
-      title="CV para seguridad sin experiencia: ejemplo y habilidades"
-      description="Mostrá tu capacidad de vigilancia, atención y responsabilidad aunque sea tu primer empleo en seguridad privada o vigilancia."
+      title="Hoja de vida de vigilante sin experiencia"
+      description="Usá el modelo para escribir tu perfil laboral y describir actividades en las que registraste asistentes, orientaste personas o comunicaste novedades."
+      conversionCta={{
+        title: "Armá tu hoja de vida para un primer puesto de vigilancia",
+        description: "Empezá con una actividad real. Sumá tu formación y los turnos que podés cubrir, y revisá cómo queda tu CV.",
+        label: "Crear mi CV de vigilante",
+      }}
       intro={[
         "El trabajo en seguridad privada requiere atención, responsabilidad, capacidad de reacción y trato profesional. Aunque no tengas experiencia formal, podés demostrar estas habilidades a través de estudios, cursos de seguridad, actividad física o cualquier contexto donde hayas mantenido el orden o la calma bajo presión.",
         "VitaeSpark te ayuda a crear un CV de seguridad profesional que destaque tu potencial y tu compromiso con la protección de bienes y personas.",
@@ -55,10 +62,10 @@ export default function CvParaSeguridadSinExperienciaPage() {
       ]}
       sections={[
         {
-          title: "Ejemplo completo de CV: postulación inicial a seguridad",
+          title: "Ejemplo completo de hoja de vida para vigilante sin experiencia",
           paragraphs: [
             "Modelo ficticio para adaptar. Reemplaza los campos entre corchetes y conserva solo actividades, formación y habilidades reales. Elimina cualquier sección que no corresponda.",
-            "[Nombre y apellido] · Postulación inicial a seguridad · [Ciudad] · [Teléfono] · [Correo profesional].",
+            "[Nombre y apellido] · Objetivo: primer puesto de vigilante · [Ciudad] · [Teléfono] · [Correo profesional].",
             "Perfil: [Estudiante o egresado] interesado en una posición inicial de seguridad. En [actividad real] colaboré con orientación de personas, registro de asistentes y comunicación de incidencias al organizador.",
             "Proyecto o actividad real: Voluntariado de apoyo en eventos · [Institución, organización o contexto] · [Mes/año de inicio–mes/año de fin]. Orienté participantes, consulté la lista de asistentes y avisé al responsable cuando surgieron dudas. Esta actividad fue de apoyo y no debe presentarse como experiencia profesional de vigilancia.",
             "Formación: [Estudios realizados] · [Institución] · [Año de finalización o estado actual]. Cursos: [Curso relacionado, entidad y fecha; elimina este campo si no corresponde].",
@@ -75,10 +82,10 @@ export default function CvParaSeguridadSinExperienciaPage() {
           ],
         },
         {
-          title: "Ejemplo de perfil para seguridad inicial",
+          title: "Perfil laboral de vigilante sin experiencia para adaptar",
           paragraphs: [
-            "Una base útil puede ser: 'Perfil orientado a la seguridad y vigilancia con capacidad de observación, responsabilidad y comunicación efectiva. Habilidad para mantener la calma en situaciones de tensión y coordinar con equipos de trabajo.'",
-            "Ajustalo al contexto: vigilancia de edificio requiere control de acceso y registro de novedades, eventos requiere gestión de multitudes, seguridad corporativa requiere protocolos específicos.",
+            "«Busco mi primer puesto de vigilante. Durante [actividad real] comprobé la lista de asistentes, orienté a quienes llegaban y comuniqué las incidencias al responsable. Tengo disponibilidad para [turnos que podés cubrir]».",
+            "Si tu antecedente más relevante es un curso, podés empezar así: «Completé [curso] en [institución]. Durante las prácticas aprendí a [tarea concreta]. Busco aplicar esa formación en un puesto inicial de vigilancia».",
           ],
         },
         {

@@ -2,9 +2,9 @@ import { MarketingPage } from "@/components/seo/MarketingPage";
 import { buildMetadata } from "@/lib/seo";
 
 export const metadata = buildMetadata({
-  title: "CV Harvard vs CV Tradicional: Cual Conviene en 2026",
+  title: "CV Harvard o tradicional: ejemplos y cuál elegir",
   description:
-    "Compará el formato Harvard y el currículum tradicional. Estructura, compatibilidad ATS, casos de uso y cuál conviene según tu perfil profesional.",
+    "Compará el mismo perfil administrativo en un currículum Harvard y en uno tradicional. Mirá los dos ejemplos y elegí la estructura para tu próxima postulación.",
   path: "/comparar/cv-harvard-vs-cv-tradicional",
   keywords: [
     "cv harvard vs cv tradicional",
@@ -23,10 +23,17 @@ export const metadata = buildMetadata({
 export default function CvHarvardVsTradicionalPage() {
   return (
     <MarketingPage
+      prioritizeExample
+      exampleLinkLabel="Comparar los ejemplos en texto"
       path="/comparar/cv-harvard-vs-cv-tradicional"
       eyebrow="Comparación"
-      title="CV Harvard vs CV Tradicional: Cual Conviene en 2026"
-      description="Si tenés que elegir entre el formato Harvard y un currículum tradicional, esta guía te ayuda a decidir cuál se adapta mejor a tu perfil, industria y objetivo laboral."
+      title="CV Harvard o tradicional: ejemplos y cuál elegir"
+      description="Una auxiliar administrativa tiene que postularse con los mismos estudios y la misma experiencia. Así cambia lo primero que lee el reclutador según cómo ordene su CV."
+      exampleImage={{
+        src: "/cv-examples/cv-harvard-y-tradicional.webp",
+        alt: "Dos CV de Lucía Pérez. El Harvard abre con su experiencia en facturación y el tradicional, con su perfil de estudiante de Administración.",
+        caption: "La misma candidata, con la experiencia o el perfil en primer lugar.",
+      }}
       intro={[
         "El formato Harvard es uno de los más reconocidos a nivel mundial para presentar trayectoria profesional. Su estructura clara y jerárquica lo hace fácil de leer tanto para personas como para sistemas automatizados. El CV tradicional, en cambio, tiene variantes muy diversas y no siempre garantiza la misma legibilidad.",
         "La diferencia entre ambos formatos no es solo visual: afecta cómo un reclutador interpreta tu experiencia, qué peso da a cada sección y qué tan rápido puede encontrar la información que busca.",
@@ -61,6 +68,16 @@ export default function CvHarvardVsTradicionalPage() {
         },
       ]}
       sections={[
+        {
+          title: "Un mismo perfil en formato Harvard y tradicional",
+          paragraphs: [
+            "Ejemplo ficticio. Lucía es auxiliar administrativa, cursa una tecnicatura y tiene experiencia en facturación. En las dos versiones conserva los mismos antecedentes.",
+            "Formato Harvard, con la experiencia primero. Lucía Pérez · Auxiliar administrativa. Experiencia: Distribuidora Sur, 2024–2026. Registré facturas de proveedores en Excel y concilié pagos semanales. Formación: Tecnicatura en Administración, en curso.",
+            "Formato tradicional, con un perfil inicial. Lucía Pérez · Auxiliar administrativa. Perfil: estudiante de la Tecnicatura en Administración con experiencia en facturación de proveedores, conciliaciones semanales y Excel. Experiencia: Distribuidora Sur, 2024–2026.",
+            "Si el aviso pide experiencia en facturación, la primera versión permite encontrar enseguida la tarea y las fechas. Si pide estudiantes de Administración, la segunda pone ese requisito en la primera línea.",
+          ],
+          link: { href: "/plantilla-harvard", label: "Ver la plantilla Harvard para mi currículum" },
+        },
         {
           title: "Qué es el formato Harvard para CV",
           paragraphs: [

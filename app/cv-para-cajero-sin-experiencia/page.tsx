@@ -2,9 +2,9 @@ import { MarketingPage } from "@/components/seo/MarketingPage";
 import { buildMetadata } from "@/lib/seo";
 
 export const metadata = buildMetadata({
-  title: "CV para Cajero sin Experiencia: Ejemplo y Habilidades",
+  title: "CV para cajero de supermercado sin experiencia",
   description:
-    "Crea un CV para cajero sin experiencia con ejemplo de perfil, habilidades de caja, atención al cliente y formato ATS.",
+    "Adapta este ejemplo de primer CV para cajera o cajero de supermercado. Incluye un perfil, una actividad escolar y cómo indicar tu disponibilidad para turnos.",
   path: "/cv-para-cajero-sin-experiencia",
   keywords: [
     "cv para cajero sin experiencia",
@@ -18,18 +18,25 @@ export const metadata = buildMetadata({
 export default function CvParaCajeroSinExperienciaPage() {
   return (
     <MarketingPage
+      prioritizeExample
+      ctaLabel="Crear mi CV de cajero"
       path="/cv-para-cajero-sin-experiencia"
       eyebrow="CV sin experiencia"
-      title="CV para cajero sin experiencia: ejemplo y habilidades"
-      description="Prepara un currículum para cajero aunque sea tu primer trabajo, destacando responsabilidad, precisión, atención al cliente y disponibilidad."
+      title="CV para cajero de supermercado sin experiencia"
+      description="¿Qué puedes poner si nunca trabajaste en caja? Mira cómo presentar una feria escolar, tu formación y los turnos que puedes cubrir en un primer CV de supermercado."
       intro={[
         "Para un puesto de cajero sin experiencia, el CV debe mostrar confianza, orden y capacidad para aprender procesos. No necesitas inventar manejo de caja: puedes destacar responsabilidad, trato con personas, estudios, cursos y disponibilidad.",
         "VitaeSpark te ayuda a convertir ese punto de partida en un CV claro para supermercados, tiendas, farmacias, estaciones de servicio y comercios.",
       ]}
       exampleImage={{
-        src: "/cv-examples/cv-primer-empleo.png",
-        alt: "Referencia visual de un CV inicial con actividades escolares y comunitarias",
-        caption: "Referencia visual general de primer empleo. El modelo en texto de esta página está adaptado al puesto; identifica proyectos y voluntariado como actividades, sin presentarlos como empleos."
+        src: "/cv-examples/cv-auxiliar-caja-primer-empleo.webp",
+        alt: "CV de auxiliar de caja con una feria escolar como proyecto y disponibilidad para turnos de tarde",
+        caption: "Ejemplo ficticio de primer empleo. La feria escolar figura como proyecto.",
+      }}
+      conversionCta={{
+        title: "Prepara tu CV para postular al supermercado",
+        description: "Completa tus estudios, una actividad que hayas realizado y los días que puedes trabajar. Revisa la vista previa antes de descargar el PDF.",
+        label: "Crear mi CV de cajero",
       }}
       benefits={[
         "Enfoca responsabilidad, precisión, atención al cliente y aprendizaje rápido.",

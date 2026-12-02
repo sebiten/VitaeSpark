@@ -2,9 +2,9 @@ import { MarketingPage } from "@/components/seo/MarketingPage";
 import { buildMetadata } from "@/lib/seo";
 
 export const metadata = buildMetadata({
-  title: "CV de Repositor: Ejemplo para Supermercado y Stock",
+  title: "CV de repositor o reponedor de supermercado: ejemplo",
   description:
-    "Arma un CV de repositor o reponedor con ejemplos de stock, góndolas, supermercado, depósito, rotación de productos y formato ATS.",
+    "Copia un ejemplo de currículum de reponedor de supermercado y adapta el perfil, las tareas de reposición y el control de stock a tu experiencia.",
   path: "/cv-para-repositor",
   keywords: [
     "cv para repositor",
@@ -21,10 +21,17 @@ export const metadata = buildMetadata({
 export default function CvParaRepositorPage() {
   return (
     <MarketingPage
+      prioritizeExample
+      ctaLabel="Crear mi CV de repositor"
       path="/cv-para-repositor"
       eyebrow="CV por profesión"
-      title="CV de repositor para supermercado, stock y depósito"
-      description="Prepara un currículum repositor con ejemplo listo, perfil profesional, reposición, gondolas, stock, vencimientos, depósito y ritmo operativo."
+      title="CV de repositor o reponedor de supermercado: ejemplo"
+      description="Usa el modelo para describir qué productos reponías, cómo revisabas los vencimientos y a quién avisabas cuando faltaba mercadería."
+      conversionCta={{
+        title: "Lleva tu experiencia en góndola al CV",
+        description: "Elige el nombre del puesto que usa el supermercado y completa el modelo con tu sector, tus tareas y los turnos que puedes cubrir.",
+        label: "Crear mi CV de repositor",
+      }}
       intro={[
         "Un CV de repositor debe transmitir responsabilidad, orden y capacidad operativa. Conviene mostrar experiencia en reposición, control de stock, rotación de productos, limpieza de sector, descarga, inventario y atención básica al cliente.",
         "En algunos países el puesto se publica como reponedor. VitaeSpark te ayuda a ordenar la misma experiencia en un currículum claro para supermercados, mayoristas, farmacias, tiendas y comercios.",
@@ -59,20 +66,6 @@ export default function CvParaRepositorPage() {
       ]}
       sections={[
         {
-          title: "CV para repositor: que poner para que no suene genérico",
-          paragraphs: [
-            "Suele sumar experiencia en reposición de mercaderia, control de fechas, rotación, orden de gondolas, descarga, inventario, etiquetado, limpieza del sector y apoyo a clientes. Prioriza las tareas que realizabas con mayor frecuencia.",
-            "Si trabajaste con volumen alto, horarios rotativos o productos específicos, conviene aclararlo porque muestra adaptación al ritmo del puesto.",
-          ],
-        },
-        {
-          title: "Perfil profesional para repositor",
-          paragraphs: [
-            "Una base clara puede ser: 'Perfil operativo orientado a reposición y orden de mercaderia, con experiencia en control de stock, rotación de productos, limpieza de sector y apoyo a clientes en comercios de alto movimiento'.",
-            "Si también hiciste depósito, caja o atención al cliente, conviene mencionarlo porque muchas empresas valoran perfiles que puedan cubrir varias tareas dentro del salon o supermercado.",
-          ],
-        },
-        {
           title: "Ejemplo completo de CV: repositor/a de supermercado",
           paragraphs: [
             "Modelo ficticio para adaptar. Reemplaza los campos entre corchetes y conserva solo actividades, formación y habilidades reales. Elimina cualquier sección que no corresponda.",
@@ -83,6 +76,13 @@ export default function CvParaRepositorPage() {
             "Habilidades: Reposición y rotación de mercadería; lectura de etiquetas; control visual de productos; [sistema de stock, si lo utilizaste].",
             "Disponibilidad: [Días y horarios reales]. Revisa el contacto y elimina todos los campos pendientes antes de enviar el documento."
           ]
+        },
+        {
+          title: "Perfil profesional para repositor",
+          paragraphs: [
+            "«Reponedor con experiencia en el sector de [rubro]. En cada turno revisaba faltantes, rotaba la mercadería por vencimiento y coordinaba la reposición con depósito». Cambia el sector y las tareas por los tuyos.",
+            "Si también cubrías caja o atención al cliente, menciona en qué momentos lo hacías. Ese detalle ayuda a entender cómo se organizaba tu turno.",
+          ],
         },
         {
           title: "Experiencia de repositor en supermercado",

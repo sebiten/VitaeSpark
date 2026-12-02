@@ -33,6 +33,7 @@ type Step = {
 type Section = {
   title: string;
   paragraphs: string[];
+  link?: { href: string; label: string };
 };
 
 type ExampleImage = {
@@ -68,6 +69,7 @@ type MarketingPageProps = {
   relatedLinks: RelatedLink[];
   exampleImage?: ExampleImage;
   prioritizeExample?: boolean;
+  exampleLinkLabel?: string;
   ctaLabel?: string;
   conversionGuidance?: {
     message: string;
@@ -117,6 +119,11 @@ function GuideSection({
                 {paragraph}
               </p>
             ))}
+            {section.link && (
+              <Link href={section.link.href} className="text-[#C4B5FD] underline underline-offset-4 hover:text-white">
+                {section.link.label}
+              </Link>
+            )}
           </div>
         </div>
       </div>
@@ -137,6 +144,7 @@ export function MarketingPage({
   relatedLinks,
   exampleImage,
   prioritizeExample = false,
+  exampleLinkLabel = "Ver modelo completo en texto",
   ctaLabel,
   conversionGuidance,
   offer,
@@ -247,7 +255,7 @@ export function MarketingPage({
                     ? "inline-flex min-h-11 items-center gap-2 rounded-md text-sm text-white/72 underline underline-offset-4 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#8B5CF6]/55"
                     : "inline-flex items-center gap-2 rounded-full border border-white/12 px-5 py-3 text-sm font-medium text-white/72 transition-colors hover:border-white/24 hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#8B5CF6]/55"}
                 >
-                  {leadingExample ? "Ver modelo completo en texto" : "Ver la guía"}
+                  {leadingExample ? exampleLinkLabel : "Ver la guía"}
                   <ArrowRight className="size-4" />
                 </Link>
               </div>
