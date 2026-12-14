@@ -2,9 +2,9 @@ import { MarketingPage } from "@/components/seo/MarketingPage";
 import { buildMetadata } from "@/lib/seo";
 
 export const metadata = buildMetadata({
-  title: "Currículum de operario de producción: ejemplo completo",
+  title: "Currículum de operario de producción: ejemplo y tareas",
   description:
-    "Copia un modelo de CV de operario de producción. Incluye frases para describir envasado, montaje y control de calidad, más un ejemplo para almacén o depósito.",
+    "Adapta un CV de fábrica o depósito. Incluye perfiles y frases para describir montaje, envasado, control de calidad y preparación de pedidos.",
   path: "/cv-para-operario",
   keywords: [
     "cv para operario",
@@ -22,6 +22,7 @@ export default function CvParaOperarioPage() {
       prioritizeExample
       path="/cv-para-operario"
       eyebrow="CV por profesión"
+      ctaLabel="Crear mi CV de operario"
       title="Currículum de operario de producción: ejemplo y perfil profesional"
       description="Copia el modelo de fábrica y elige las tareas que has realizado: montaje, envasado o control de calidad. Si tu puesto es de almacén o depósito, hay un segundo ejemplo."
       intro={[

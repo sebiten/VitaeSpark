@@ -2,9 +2,9 @@ import { MarketingPage } from "@/components/seo/MarketingPage";
 import { buildMetadata } from "@/lib/seo";
 
 export const metadata = buildMetadata({
-  title: "CV ATS vs CV Convencional: Guía para Elegir el Mejor Formato",
+  title: "CV ATS vs. convencional: diferencias y ejemplo",
   description:
-    "Entendé las diferencias entre un CV preparado para ATS y uno convencional. Compatibilidad, legibilidad, estructura y cuándo usar cada uno.",
+    "Compará la misma experiencia en dos formatos de CV. Elegí según el canal de envío y comprobá si el texto de tu PDF conserva el orden de lectura.",
   path: "/comparar/cv-ats-vs-cv-convencional",
   keywords: [
     "cv ats vs cv convencional",
@@ -18,19 +18,25 @@ export default function CvAtsVsConvencionalPage() {
   return (
     <MarketingPage
       path="/comparar/cv-ats-vs-cv-convencional"
+      prioritizeExample
+      exampleLinkLabel="Ver los dos formatos"
+      ctaLabel="Crear mi CV"
       eyebrow="Comparación"
-      title="CV ATS vs CV Convencional: Guía para Elegir el Mejor Formato"
-      description="Compará estructura, legibilidad y compatibilidad para elegir un CV que funcione bien en procesos con revisión automática o humana."
+      title="CV ATS vs. convencional: qué formato elegir"
+      description="Si el portal completa tus datos al subir el CV, usá secciones claras y revisá los campos importados. Si lo enviás por correo, priorizá que se vean el puesto, la empresa y las fechas de un vistazo."
       intro={[
-        "Un CV ATS está diseñado específicamente para ser leído por sistemas de seguimiento de candidatos, que escanean documentos en busca de palabras clave, estructura y formato. Un CV convencional no considera estos factores y puede ser difícil de procesar para el software.",
-        "La diferencia clave está en la estructura y el contenido: un CV ATS usa títulos de sección estándar, evita elementos gráficos y prioriza la claridad para que un algoritmo pueda interpretar correctamente la información.",
+        "Un ATS es un sistema que ayuda a gestionar postulaciones. Un CV convencional también puede funcionar en esos sistemas si los datos de cada empleo se leen juntos y el texto se puede seleccionar.",
         "Ningún formato garantiza avanzar. La ventaja de una estructura clara es que reduce errores de lectura y facilita la revisión posterior por parte de una persona.",
       ]}
+      conversionCta={{
+        title: "Probá cómo se lee tu experiencia",
+        description: "Cargá tu último puesto y revisá en la vista previa si la empresa, las fechas y las tareas se entienden juntas. El PDF final se paga una sola vez.",
+        label: "Crear mi CV",
+      }}
       benefits={[
-        "Mayor probabilidad de pasar filtros automáticos en procesos de selección.",
-        "Contenido bien estructurado que también facilita la lectura humana.",
-        "Palabras clave alineadas con el puesto objetivo.",
-        "Formato profesional estandarizado reconocido por reclutadores.",
+        "Compará dos formas de presentar el mismo trabajo.",
+        "Revisá si las fechas quedan junto al puesto correcto.",
+        "Elegí el archivo que acepta la oferta.",
       ]}
       steps={[
         {
@@ -51,6 +57,16 @@ export default function CvAtsVsConvencionalPage() {
       ]}
       sections={[
         {
+          title: "Ejemplo de CV ATS y convencional con la misma experiencia",
+          paragraphs: [
+            "Ejemplo ficticio de recepción. En ambos casos, la persona hizo el mismo trabajo. Lo que cambia es dónde aparecen las fechas y cómo se identifica la sección.",
+            "Convencional en dos columnas. A la izquierda figura «Marzo 2023 – Abril 2025». A la derecha, bajo «Mi recorrido», se lee «Recepcionista · Clínica Sur. Coordiné turnos por teléfono y confirmé citas por correo».",
+            "Versión para ATS en una columna. Experiencia laboral → Recepcionista · Clínica Sur · Marzo 2023 – Abril 2025. Coordiné turnos por teléfono y confirmé citas por correo.",
+            "Prueba rápida: copiá todo el texto del PDF en un editor de texto sin formato. Si las fechas de varios empleos aparecen juntas, mové cada fecha al lado de su puesto y volvé a probar. Esta comprobación orienta, pero no reproduce todos los sistemas.",
+          ],
+          link: { href: "/blog/como-hacer-un-cv-ats", label: "Revisar el resto de las secciones del CV" },
+        },
+        {
           title: "Qué es un CV preparado para ATS",
           paragraphs: [
             "Un CV preparado para ATS usa secciones reconocibles y texto legible para facilitar la extracción de información. Revisa que cargos, fechas y contacto conserven su orden; ningún formato evita todos los posibles errores de lectura.",
@@ -68,16 +84,15 @@ export default function CvAtsVsConvencionalPage() {
           title: "Diferencias clave entre ambos formatos",
           paragraphs: [
             "Estructura: un CV orientado a ATS usa títulos de sección estándar y un orden predecible. El convencional permite más libertad.",
-            "Formato visual: ATS funciona mejor con texto plano, sin elementos gráficos. Convencional puede incluir diseño.",
-            "Palabras clave: ATS las usa para puntuar tu perfil contra la vacante. Convencional no las prioriza.",
-            "Compatibilidad: ATS funciona en todo tipo de procesos. Convencional puede fallar en empresas que usan screening automático.",
+            "Diseño: podés usar color y jerarquías en ambos. Si el teléfono o el correo solo aparecen dentro de una imagen, escribilos también como texto.",
+            "Vocabulario: si la búsqueda pide manejo de agenda y lo hiciste, indicá qué herramienta usaste y para qué. Ese dato es útil en ambos formatos.",
           ],
         },
         {
           title: "Cuál conviene según tu situación",
           paragraphs: [
-            "Si estás aplicando a empresas grandes, multinacionales o procesos formales, un CV ATS es casi obligatorio. Si aplicás a empresas pequeñas, startups o procesos informales, un CV convencional bien redactado puede funcionar.",
-            "La buena noticia es que un CV bien estructurado para ATS también se lee perfectamente por personas, así que no perdés nada por seguir este formato.",
+            "Seguí primero las instrucciones del aviso. Si pide DOCX, enviá ese formato. Si acepta PDF y querés conservar el diseño, verificá que el texto se pueda seleccionar y que se lea bien en el celular.",
+            "Si el portal extrae datos, revisá los campos antes de enviar. Corregí los cargos y fechas que se hayan importado mal.",
           ],
         },
       ]}

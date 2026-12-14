@@ -3,6 +3,9 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it, vi } from "vitest";
 import { MarketingPage } from "../components/seo/MarketingPage";
 import MiningPage from "../app/cv-para-mineria/page";
+import ReceptionPage from "../app/cv-para-recepcionista/page";
+import FirstReceptionPage from "../app/cv-para-recepcionista-sin-experiencia/page";
+import AtsComparison from "../app/comparar/cv-ats-vs-cv-convencional/page";
 import OperatorPage from "../app/cv-para-operario/page";
 import CashierPage from "../app/cv-para-cajero/page";
 import AdminPage from "../app/cv-para-administrativo/page";
@@ -17,7 +20,7 @@ import { resolve } from "node:path";
 vi.mock("@/components/CommercialOffer", () => ({ CommercialOffer: () => null }));
 vi.mock("@/components/seo/LandingOffer", () => ({ LandingOffer: () => null }));
 
-const pages = [MiningPage, OperatorPage, CashierPage, AdminPage, FirstCustomerServicePage, FirstCvPage];
+const pages = [MiningPage, OperatorPage, CashierPage, AdminPage, FirstCustomerServicePage, FirstCvPage, ReceptionPage, FirstReceptionPage, AtsComparison];
 
 describe("segunda intervención editorial", () => {
   it.each([SecurityPage, CustomerServicePage])("mantiene enlaces, CTA y texto accesible sin JavaScript: %s", (Page) => {
@@ -73,7 +76,7 @@ describe("professional SEO examples", () => {
     expect(article.firstElementChild?.contains(exampleHeading)).toBe(true);
     expect(current.querySelectorAll(`[id="${exampleHeading.id}"]`)).toHaveLength(1);
     expect(current.querySelector(`a[href="#${exampleHeading.id}"]`)?.textContent)
-      .toContain("Ver modelo completo en texto");
+      .toContain(element.props.exampleLinkLabel ?? "Ver modelo completo en texto");
     expect(current.querySelectorAll("h1")).toHaveLength(1);
     expect(current.querySelectorAll("h2")).toHaveLength(previousOrder.querySelectorAll("h2").length);
     const trackedLinks = (root: Element) => Array.from(root.querySelectorAll('a[href*="cta_label="]'))

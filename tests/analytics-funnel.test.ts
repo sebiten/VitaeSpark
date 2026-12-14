@@ -73,7 +73,8 @@ describe("contrato y privacidad", () => {
     expect(analyticsDiagnosticSchema.safeParse({ attempt_id: "email@example.com" }).success).toBe(false);
   });
   it("excluye URLs privadas y no confunde clic de descarga con archivo entregado", () => {
-    for (const path of ["/", "/cv-para-mineria", "/curriculum-sin-experiencia", "/resume-ready"]) expect(isCommercialPath(path)).toBe(true);
+    for (const path of ["/", "/cv-para-mineria", "/curriculum-sin-experiencia", "/resume-ready", "/comparar/cv-ats-vs-cv-convencional", "/comparar/cv-harvard-vs-cv-tradicional", "/comparar/plantilla-harvard-vs-moderna"]) expect(isCommercialPath(path)).toBe(true);
+    expect(isCommercialPath("/comparar/cv-ats-vs-cv-convencional?token=secret")).toBe(false);
     for (const path of ["/crear", "/perfil", "/pago/resultado", "/acceso-cv", "/cv-private?email=a@b.com"]) expect(isCommercialPath(path)).toBe(false);
     expect(ANALYTICS_EVENT_LABELS.download_completed).toBe("Descarga solicitada");
   });

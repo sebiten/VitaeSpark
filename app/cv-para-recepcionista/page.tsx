@@ -2,9 +2,9 @@ import { MarketingPage } from "@/components/seo/MarketingPage";
 import { buildMetadata } from "@/lib/seo";
 
 export const metadata = buildMetadata({
-  title: "Currículum para Recepcionista: Perfil, Tareas y Ejemplos",
+  title: "Currículum de recepcionista: ejemplo y tareas por sector",
   description:
-    "Guía para crear un currículum de recepcionista con perfil profesional, agenda, llamadas y ejemplos para oficina, consultorio u hotel.",
+    "Adapta un CV completo de recepción de oficina y compara cómo describir turnos en un consultorio, reservas de hotel y atención telefónica.",
   path: "/cv-para-recepcionista",
   keywords: [
     "cv para recepcionista",
@@ -12,7 +12,7 @@ export const metadata = buildMetadata({
     "ejemplo cv recepcionista",
     "habilidades recepcionista currículum",
     "perfil recepcionista cv",
-    "cv para recepcionista sin experiencia",
+    "cv recepcionista de hotel",
     "currículum vitae de recepcionista",
   ],
 });
@@ -20,6 +20,8 @@ export const metadata = buildMetadata({
 export default function CvParaRecepcionistaPage() {
   return (
     <MarketingPage
+      prioritizeExample
+      ctaLabel="Crear mi CV de recepcionista"
       path="/cv-para-recepcionista"
       eyebrow="CV por profesión"
       title="Currículum para recepcionista: perfil, tareas y ejemplos"
@@ -42,7 +44,7 @@ export default function CvParaRecepcionistaPage() {
       }}
       benefits={[
         "Destaca atención al público, agenda, llamadas y tareas administrativas.",
-        "Sirve para recepción en oficinas, salud, hoteleria, comercios y empresas.",
+        "Compara tareas de recepción en oficinas, consultorios y hoteles.",
         "Ayuda a mostrar organización y trato profesional con formato ATS.",
       ]}
       steps={[
@@ -100,15 +102,15 @@ export default function CvParaRecepcionistaPage() {
           title: "Cómo adaptar el contenido a hotelería o comercio",
           paragraphs: [
             "En hotelería conviene describir reservas, ingresos, consultas de huéspedes, coordinación con limpieza y manejo de sistemas de recepción. En comercio, atención presencial, reclamos, cobros simples y derivación de consultas.",
-            "El contexto importa porque permite distinguir una recepción administrativa de una función orientada a huéspedes o clientes.",
+            "Ejemplo para hotel: «Verifiqué las reservas al ingreso de los huéspedes, coordiné la disponibilidad de habitaciones con el equipo de limpieza y registré las solicitudes pendientes para el turno siguiente».",
           ],
         },
         {
-          title: "Currículum para recepcionista sin experiencia",
+          title: "¿Buscas tu primer puesto en recepción?",
           paragraphs: [
-            "Puedes destacar cursos administrativos, herramientas digitales, atención al público informal, voluntariado o actividades donde hayas organizado información y tratado con personas.",
-            "Acompaña habilidades como comunicación y organización con un ejemplo concreto. También ayuda indicar disponibilidad horaria, idiomas y manejo básico de correo, calendarios o planillas.",
+            "Si organizaste inscripciones en un curso o recibiste participantes en un evento, describe esa actividad en una sección de proyectos o voluntariado.",
           ],
+          link: { href: "/cv-para-recepcionista-sin-experiencia", label: "Ver el modelo de recepcionista sin experiencia" },
         },
       ]}
       faqs={[

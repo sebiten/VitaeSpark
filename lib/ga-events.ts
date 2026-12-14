@@ -15,12 +15,33 @@ const recommendedGaEvents: Partial<Record<string, string>> = {
   payment_completed: "purchase",
 };
 
+type GaParameters = Record<string, string | number | boolean | undefined>;
+const pendingEvents: Array<[string, GaParameters?]> = [];
+let configured = false;
+
+// Mount effects can run before Next loads the afterInteractive tag.
+export function flushPendingGaEvents() {
+  if (typeof window === "undefined" || !window.gtag) return;
+  configured = true;
+  for (const [name, params] of pendingEvents.splice(0)) {
+    window.gtag("event", name, params);
+  }
+}
+
 export function recordGaEvent(
   eventName: string,
-  parameters?: Record<string, string | number | boolean | undefined>,
+  parameters?: GaParameters,
 ) {
-  if (typeof window === "undefined") return;
-  window.gtag?.("event", eventName, parameters);
+  if (typeof window === "undefined" || window.location.pathname.startsWith("/abelardo")) return;
+  const params = parameters && { ...parameters };
+  // The internal session UUID is not the numeric GA session identifier.
+  if (params) delete params.session_id;
+  if (!configured || !window.gtag || pendingEvents.length) {
+    if (pendingEvents.length >= 50) pendingEvents.shift();
+    pendingEvents.push([eventName, params]);
+    return;
+  }
+  window.gtag("event", eventName, params);
 }
 
 export function recordGaFunnelEvent(

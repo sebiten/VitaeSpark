@@ -2,9 +2,9 @@ import { MarketingPage } from "@/components/seo/MarketingPage";
 import { buildMetadata } from "@/lib/seo";
 
 export const metadata = buildMetadata({
-  title: "CV Atención al Cliente sin Experiencia: Ejemplo, Perfil y Habilidades",
+  title: "CV para atención al cliente sin experiencia: ejemplo",
   description:
-    "Crea un CV para atención al cliente sin experiencia con ejemplo, perfil profesional, habilidades y formato ATS para primer empleo.",
+    "Consulta un CV completo para tu primer empleo y dos perfiles para mostrador y chat. Aprende a explicar ventas informales o voluntariado y crea tu propia versión.",
   path: "/cv-atencion-al-cliente-sin-experiencia",
   keywords: [
     "cv atención al cliente sin experiencia",
@@ -29,7 +29,8 @@ export default function CvAtencionClienteSinExperienciaPage() {
       path="/cv-atencion-al-cliente-sin-experiencia"
       eyebrow="CV sin experiencia"
       title="CV atención al cliente sin experiencia: ejemplo, perfil y habilidades"
-      description="Arma un currículum para atención al cliente sin experiencia destacando estudios, trato con personas, comunicación y disponibilidad."
+      description="Usa el modelo completo o adapta uno de los perfiles para mostrador y chat. Puedes incluir consultas que resolviste en un emprendimiento familiar o durante un voluntariado."
+      ctaLabel="Crear mi primer CV"
       intro={[
         "Para postularte a atención al cliente sin experiencia, el CV no tiene que inventar trabajo previo. Tiene que mostrar que sabes comunicarte, aprender procesos, tratar con personas y sostener una atención ordenada desde el primer día.",
         "VitaeSpark te ayuda a transformar estudios, cursos, ventas informales, voluntariados, proyectos o experiencias cotidianas en un currículum más claro para retail, soporte, recepción, chat o mostrador.",
@@ -71,9 +72,9 @@ export default function CvAtencionClienteSinExperienciaPage() {
         {
           title: "Ejemplo completo de CV: atención al cliente — perfil inicial",
           paragraphs: [
-            "Modelo ficticio para adaptar. Reemplaza los campos entre corchetes y conserva solo actividades, formación y habilidades reales. Elimina cualquier sección que no corresponda.",
+            "Ejemplo ficticio para un primer empleo en mostrador. Si atendiste por chat, cambia la actividad por una consulta real que hayas resuelto por mensaje. Reemplaza los campos entre corchetes.",
             "[Nombre y apellido] · Atención al cliente — perfil inicial · [Ciudad] · [Teléfono] · [Correo profesional].",
-            "Perfil: [Estudiante o egresado] con participación en [actividad real] que incluyó orientación de personas y respuesta a consultas. Interés en atención presencial o por mensajería.",
+            "Perfil: Estudiante de secundaria en busca de mi primer empleo en mostrador. En las jornadas de orientación de mi escuela recibí a las familias, expliqué los horarios y registré las consultas pendientes en una planilla.",
             "Proyecto o actividad real: Voluntariado de orientación a participantes · [Institución, organización o contexto] · [Mes/año de inicio–mes/año de fin]. Recibí a participantes, expliqué horarios y ubicaciones, y derivé consultas al responsable de la actividad cuando no tenía la respuesta.",
             "Formación: [Estudios realizados] · [Institución] · [Año de finalización o estado actual]. Cursos: [Curso relacionado, entidad y fecha; elimina este campo si no corresponde].",
             "Habilidades: Escucha y explicación de indicaciones; registro de consultas; [herramienta de mensajería utilizada].",
@@ -89,7 +90,7 @@ export default function CvAtencionClienteSinExperienciaPage() {
         {
           title: "Perfil profesional de atención al cliente sin experiencia",
           paragraphs: [
-            "Para mostrador: «Busco mi primer empleo de atención al público. En las jornadas abiertas de mi escuela recibí a las familias, expliqué los horarios y acompañé a los visitantes hasta las aulas».",
+            "Para mostrador: «Busco mi primer empleo de atención al público. En la feria de mi barrio ayudé a los visitantes a elegir productos, confirmé los precios con los expositores y anoté encargos para retirar al cierre».",
             "Para atención por chat: «Colaboré en un emprendimiento familiar respondiendo consultas por mensajería sobre precios y disponibilidad. Registré pedidos y derivé las dudas sobre entregas a la persona encargada».",
             "Son ejemplos ficticios. Elige una actividad que puedas explicar en una entrevista y menciona el canal que usaste para atender a las personas.",
           ],

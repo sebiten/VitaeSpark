@@ -2,9 +2,9 @@ import { MarketingPage } from "@/components/seo/MarketingPage";
 import { buildMetadata } from "@/lib/seo";
 
 export const metadata = buildMetadata({
-  title: "CV para Recepcionista sin Experiencia: Ejemplo y Habilidades",
+  title: "CV de recepcionista sin experiencia: primer empleo",
   description:
-    "Crea un CV para recepcionista sin experiencia con ejemplo de perfil, habilidades de atención, organización y formato profesional listo para descargar.",
+    "Adaptá este ejemplo de CV para tu primer empleo en recepción. Mostrá cómo organizaste horarios o recibiste personas en actividades escolares y voluntariados.",
   path: "/cv-para-recepcionista-sin-experiencia",
   keywords: [
     "cv para recepcionista sin experiencia",
@@ -18,10 +18,17 @@ export const metadata = buildMetadata({
 export default function CvParaRecepcionistaSinExperienciaPage() {
   return (
     <MarketingPage
+      prioritizeExample
+      ctaLabel="Crear mi primer CV"
       path="/cv-para-recepcionista-sin-experiencia"
       eyebrow="CV sin experiencia"
       title="CV para recepcionista sin experiencia: ejemplo y habilidades"
-      description="Presentá tu capacidad de atención, organización y trato cordial aunque sea tu primer empleo. Ideal para hoteles, clínicas, oficinas y empresas de servicios."
+      description="¿Organizaste turnos o recibiste gente en una actividad escolar? Mirá cómo incluirlo en tu CV de recepción aunque nunca hayas tenido un empleo formal."
+      conversionCta={{
+        title: "Armá tu perfil para trabajar en recepción",
+        description: "Contá a quién recibiste, cómo registraste los horarios y qué herramientas usaste. Revisá la vista previa antes de pagar por el PDF.",
+        label: "Crear mi primer CV",
+      }}
       intro={[
         "El puesto de recepcionista valora especialmente la presencia, la comunicación clara, la organización y la capacidad de manejar varias tareas. Aunque no tengas experiencia formal, podés demostrar esas habilidades con actividades académicas, voluntariados o experiencia informal.",
         "VitaeSpark te ayuda a crear un CV que muestre tu potencial como recepcionista desde el primer contacto.",

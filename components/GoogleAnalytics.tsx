@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import Script from "next/script";
 import { usePathname, useSearchParams } from "next/navigation";
+import { flushPendingGaEvents } from "@/lib/ga-events";
 
 const GA_MEASUREMENT_ID =
   process.env.NEXT_PUBLIC_GA_MEASUREMENT_ID ?? "G-SZY8XLM2G1";
@@ -31,6 +32,7 @@ export function GoogleAnalytics() {
       page_path: pagePath,
       page_location: window.location.href,
     });
+    flushPendingGaEvents();
   }, [isExcluded, isReady, pathname, query]);
 
   if (isExcluded) return null;
