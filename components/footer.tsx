@@ -74,6 +74,7 @@ export function Footer() {
                 Recursos
               </h3>
               <ul className="space-y-2.5">
+                <FooterLink href="/herramientas/analizador-cv">Analizador de CV gratis</FooterLink>
                 <FooterLink href="/herramientas/generador-habilidades-cv">
                   Generador de habilidades
                 </FooterLink>

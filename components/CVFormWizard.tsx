@@ -1,7 +1,7 @@
 "use client";
 
 import type { ChangeEvent, ReactNode } from "react";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { track } from "@vercel/analytics";
 import type { LucideIcon } from "lucide-react";
 import {
@@ -214,7 +214,7 @@ export default function CVFormWizard({
           language === "en"
             ? "Add your city, email, phone number and a professional link if relevant."
             : "Agregá ciudad, email, teléfono y un enlace profesional si corresponde.",
-        fields: ["nombre", "puesto", "contacto"],
+        fields: ["puesto", "nombre", "contacto"],
       },
       {
         id: "summary",
@@ -277,6 +277,14 @@ export default function CVFormWizard({
   );
 
   const currentStep = steps[stepIndex];
+  const stepHeading = useRef<HTMLHeadingElement>(null);
+  const previousStep = useRef(stepIndex);
+  useEffect(() => {
+    if (previousStep.current === stepIndex) return;
+    previousStep.current = stepIndex;
+    stepHeading.current?.focus({ preventScroll: true });
+    window.scrollTo({ top: 0, behavior: "instant" });
+  }, [stepIndex]);
   const progressValue = ((stepIndex + 1) / steps.length) * 100;
   const nextStep = steps[stepIndex + 1];
   const nextButtonLabel = nextStep
@@ -424,10 +432,20 @@ export default function CVFormWizard({
 
             <div className="flex items-start justify-between gap-4">
               <div className="min-w-0">
-                <p className="text-xs font-medium text-[#C4B5FD]">
-                  {chrome.stepLabel} {stepIndex + 1} de {steps.length} · {templateName}
-                </p>
-                <h1 className="mt-1 text-2xl font-semibold tracking-[-0.035em] text-[#F6F2EA]">
+                <div className="flex flex-wrap items-center gap-x-3 text-xs font-medium text-[#C4B5FD]">
+                  <span>{chrome.stepLabel} {chrome.stepCount(stepIndex + 1, steps.length)}</span>
+                  <button
+                    type="button"
+                    onClick={handleExit}
+                    aria-label={`${chrome.changeTemplate}: ${templateName}`}
+                    className="inline-flex min-h-10 items-center gap-1.5 rounded-lg hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#A78BFA]"
+                  >
+                    <Palette className="size-3.5" aria-hidden="true" />
+                    {templateName}
+                    <span className="underline underline-offset-4">{language === "en" ? "Change" : "Cambiar"}</span>
+                  </button>
+                </div>
+                <h1 ref={stepHeading} tabIndex={-1} className="mt-1 text-2xl font-semibold tracking-[-0.035em] text-[#F6F2EA] outline-none">
                   {currentStep.title}
                 </h1>
                 <p className="mt-1.5 max-w-2xl text-sm leading-6 text-white/66">
@@ -581,15 +599,17 @@ export default function CVFormWizard({
                 </div>
               ) : null}
               <div className="flex items-end gap-2">
-                <Button
-                  type="button"
-                  variant="outline"
-                  onClick={handleStepBack}
-                  className="h-11 rounded-full border-white/10 bg-white/[0.025] px-4 text-white/80 transition-colors hover:border-white/18 hover:bg-white/[0.05] hover:text-white"
-                >
-                  <ArrowLeft className="h-4 w-4" />
-                  <span>{chrome.back}</span>
-                </Button>
+                {stepIndex > 0 && (
+                  <Button
+                    type="button"
+                    variant="outline"
+                    onClick={handleStepBack}
+                    className="h-11 rounded-full border-white/10 bg-white/[0.025] px-4 text-white/80 transition-colors hover:border-white/18 hover:bg-white/[0.05] hover:text-white"
+                  >
+                    <ArrowLeft className="h-4 w-4" />
+                    <span>{chrome.back}</span>
+                  </Button>
+                )}
 
                 <div className="min-w-0 flex-1">
                   <div className="hidden">
@@ -603,7 +623,8 @@ export default function CVFormWizard({
                       onClick={handleNext}
                       className="h-12 w-full rounded-full bg-[#F6F2EA] px-5 text-[15px] font-semibold text-[#111113] shadow-none transition-colors hover:bg-[#EDE8DE] focus-visible:ring-[#A78BFA]/55"
                     >
-                      <span>{nextButtonLabel}</span>
+                      <span className="sm:hidden">{stepIndex === 0 ? nextButtonLabel : chrome.continue}</span>
+                      <span className="hidden sm:inline">{nextButtonLabel}</span>
                       <ChevronRight className="h-4 w-4" />
                     </Button>
                   ) : (
@@ -738,18 +759,6 @@ function StepFields({
     return (
       <div className="space-y-5">
         <div className="grid gap-4 md:grid-cols-2">
-          <FieldError id="nombre-error" message={errors.nombre?.message}>
-            <FieldLabel htmlFor="nombre">{copy.fullName}</FieldLabel>
-            <input
-              id="nombre"
-              {...register("nombre")}
-              className={fieldClass}
-              placeholder={copy.fullNamePlaceholder}
-              aria-invalid={Boolean(errors.nombre)}
-              aria-describedby={errors.nombre ? "nombre-error" : undefined}
-            />
-          </FieldError>
-
           <FieldError id="puesto-error" message={errors.puesto?.message}>
             <FieldLabel htmlFor="puesto">{copy.role}</FieldLabel>
             <input
@@ -759,6 +768,19 @@ function StepFields({
               placeholder={copy.rolePlaceholder}
               aria-invalid={Boolean(errors.puesto)}
               aria-describedby={errors.puesto ? "puesto-error" : undefined}
+            />
+          </FieldError>
+
+          <FieldError id="nombre-error" message={errors.nombre?.message}>
+            <FieldLabel htmlFor="nombre">{copy.fullName}</FieldLabel>
+            <input
+              id="nombre"
+              autoComplete="name"
+              {...register("nombre")}
+              className={fieldClass}
+              placeholder={copy.fullNamePlaceholder}
+              aria-invalid={Boolean(errors.nombre)}
+              aria-describedby={errors.nombre ? "nombre-error" : undefined}
             />
           </FieldError>
         </div>

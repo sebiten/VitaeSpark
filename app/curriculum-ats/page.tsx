@@ -100,6 +100,7 @@ export default function CurriculumAtsPage() {
         },
       ]}
       relatedLinks={[
+        { href: "/herramientas/analizador-cv", title: "Analizar mi CV gratis", description: "Revisá el orden del texto extraído de tu PDF y las secciones detectadas." },
         {
           href: "/cv-para-atencion-al-cliente",
           title: "CV para atención al cliente",

@@ -6,7 +6,7 @@ import Link from "next/link";
 import { FloatingRobot } from "./floating-robot";
 import HeroShowcase from "./HeroShowcase";
 import { TrackedCtaLink } from "./seo/TrackedCtaLink";
-import { PRICING } from "@/lib/pricing";
+import { CommercialOffer } from "./CommercialOffer";
 
 export default function WelcomeHero() {
   const reduceMotion = useReducedMotion();
@@ -83,8 +83,8 @@ export default function WelcomeHero() {
             variants={copyItem}
             className="relative z-10 mt-6 max-w-[35rem] text-pretty text-base leading-7 text-[#D8D2C8]/[0.76] sm:text-xl sm:leading-8"
           >
-            Ordena tu experiencia, mejora la redacción y edita tu CV después
-            desde tu perfil.
+            Contá qué hiciste con tus palabras. La IA ordena tus tareas y mejora
+            la redacción. Revisá el resultado y cambiá el diseño cuando quieras antes de pagar.
           </motion.p>
 
           <motion.div
@@ -101,10 +101,10 @@ export default function WelcomeHero() {
               buttonClassName="h-[52px] w-full rounded-full bg-[#F6F2EA] px-7 text-[15px] font-semibold text-[#121114] shadow-[0_18px_44px_rgba(246,242,234,0.18)] transition-all duration-200 hover:-translate-y-0.5 hover:bg-[#FFFCF4] hover:shadow-[0_22px_54px_rgba(246,242,234,0.24)] active:translate-y-0 sm:w-auto sm:px-8"
             />
             <Link
-              href="/plantillas-curriculum"
+              href="/herramientas/analizador-cv"
               className="inline-flex h-[52px] items-center justify-center rounded-full border border-[#F6F2EA]/[0.12] bg-[#F6F2EA]/[0.035] px-6 text-sm font-medium text-[#F6F2EA]/[0.78] shadow-[inset_0_1px_0_rgba(246,242,234,0.05)] transition-all duration-200 hover:-translate-y-0.5 hover:border-[#F6F2EA]/20 hover:bg-[#F6F2EA]/[0.07] hover:text-[#F6F2EA] active:translate-y-0"
             >
-              Ver plantillas
+              Analizar mi CV gratis
             </Link>
           </motion.div>
 
@@ -113,15 +113,7 @@ export default function WelcomeHero() {
             className="relative z-10 mt-5 max-w-[36rem] border-t border-[#F6F2EA]/[0.1] pt-4"
           >
 
-            <div className="mt-3 flex flex-wrap items-center gap-x-2 gap-y-1 text-[11px] font-medium text-[#D8D2C8]/[0.62] sm:text-[12px]">
-              <span>
-                PDF final: {PRICING.mercadoPago.label} en Argentina
-              </span>
-              <span className="h-1 w-1 rounded-full bg-[#D7C8FF]/35" />
-              <span>{PRICING.paypal.label} otros países</span>
-              <span className="h-1 w-1 rounded-full bg-[#D7C8FF]/35" />
-              <span>Pago único, sin suscripción</span>
-            </div>
+            <CommercialOffer className="text-sm leading-6 text-[#D8D2C8]/80" />
           </motion.div>
         </motion.div>
 

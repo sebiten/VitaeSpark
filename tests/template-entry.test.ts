@@ -2,6 +2,7 @@ import React, { act, createElement as h, lazy, Suspense } from "react";
 import { createRoot, type Root } from "react-dom/client";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import CVForm from "@/components/pdf/CVForm";
+import { recordAnalyticsEvent } from "@/lib/analytics-events";
 import { CommercialOffer } from "@/components/CommercialOffer";
 import TemplateSelector from "@/components/TemplateSelector";
 import { CREATE_DRAFT_KEY, parseStoredCreateDraft } from "@/lib/create-flow-state";
@@ -48,10 +49,33 @@ describe("entrada explícita por plantilla", () => {
     expect(host.querySelector("[data-form]")?.getAttribute("data-form")).toBe(template);
     expect(host.textContent).toContain("PDF final por $1.999 ARS");
   });
-  it.each([null, "desconocida", "<script>", "Harvard"])("recupera el selector normal con %s", async template => {
+  it.each([null, "desconocida", "<script>", "Harvard"])("abre el formulario con la plantilla recomendada para %s", async template => {
     await mount({ initialTemplate: template });
-    expect(host.querySelector("[data-form]")).toBeNull();
-    expect(host.textContent).toContain("Una estructura clara");
+    expect(host.querySelector("[data-form]")?.getAttribute("data-form")).toBe("elegance");
+  });
+  it("recomienda Operativa ATS y registra el inicio solo al interactuar", async () => {
+    vi.mocked(recordAnalyticsEvent).mockClear();
+    await mount({ initialRole: "Minería" });
+    const form = host.querySelector('[data-form="operative-ats"]')!;
+    expect(form.textContent).toContain("Minería");
+    expect(recordAnalyticsEvent).not.toHaveBeenCalled();
+    form.dispatchEvent(new Event("input", { bubbles: true }));
+    form.dispatchEvent(new Event("input", { bubbles: true }));
+    expect(recordAnalyticsEvent).toHaveBeenCalledOnce();
+    expect(recordAnalyticsEvent).toHaveBeenCalledWith(expect.objectContaining({ event_name: "form_started", template: "operative-ats" }));
+  });
+  it("abre las habilidades transferidas directamente en el formulario", async () => {
+    sessionStorage.setItem(SKILLS_TOOL_TRANSFER_KEY, JSON.stringify(createSkillsToolTransfer({ role: "Minería", skills: ["Control de stock"] })));
+    await mount();
+    expect(host.querySelector('[data-form="operative-ats"]')?.textContent).toContain("Control de stock");
+    expect(parseStoredCreateDraft(sessionStorage.getItem(CREATE_DRAFT_KEY))?.flowStep).toBe("form");
+  });
+  it("precarga el puesto de primer empleo sin asumir que no tiene experiencia", async () => {
+    await mount({ initialRole: "Cajero/a", initialIntent: "first-job" });
+    expect(host.querySelector("[data-form]")).not.toBeNull();
+    expect(parseStoredCreateDraft(sessionStorage.getItem(CREATE_DRAFT_KEY))).toMatchObject({
+      intent: "first-job", flowStep: "form", data: { puesto: "Cajero/a", experienceMode: "with-experience" },
+    });
   });
   it("conserva puesto e intención de primer empleo con una plantilla explícita", async () => {
     await mount({ initialTemplate: "harvard", initialRole: "Cajero/a", initialIntent: "first-job" });

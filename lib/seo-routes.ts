@@ -2,6 +2,7 @@ export const publicSeoRoutes = [
   "/",
   "/blog",
   "/herramientas/generador-habilidades-cv",
+  "/herramientas/analizador-cv",
   "/curriculum-ats",
   "/curriculum-sin-experiencia",
   "/curriculum-vitae-ejemplo",
@@ -63,6 +64,7 @@ export type PublicSeoRoute = (typeof publicSeoRoutes)[number];
 
 // Fechas de cambios sustanciales de contenido, no de cada despliegue.
 export const seoContentLastModified: Partial<Record<PublicSeoRoute, string>> = {
+  "/herramientas/analizador-cv": "2026-12-14",
   "/cv-para-recepcionista-sin-experiencia": "2026-12-14",
   "/cv-para-limpieza": "2026-11-24",
   "/cv-para-seguridad": "2026-10-20",

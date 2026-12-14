@@ -105,6 +105,7 @@ export const privacyContent: LegalContent = {
         "Podemos utilizar servicios de infraestructura, autenticacion, analitica, seguridad, almacenamiento y generacion de contenido para operar la plataforma.",
         "Estos proveedores solo reciben la informacion necesaria para cumplir su funcion dentro del servicio.",
         "Si eliges personalizar una herramienta gratuita con inteligencia artificial, el puesto, nivel de experiencia, contexto opcional y habilidades base se envian temporalmente a OpenAI para generar el resultado. El contexto libre no se guarda en nuestra base de datos ni en los eventos de analitica.",
+        "El analizador de CV lee el archivo en el navegador. Si solicitás la revisión opcional con IA, enviamos a OpenAI el fragmento que elegís. No almacenamos ese texto en nuestra base de datos ni en los eventos de analítica. Si decidís usar las secciones en el creador, se guardan como borrador en la pestaña.",
       ],
     },
     {
@@ -262,6 +263,7 @@ export const privacyContentEn: LegalContent = {
         "We may use infrastructure, authentication, analytics, security, storage and content-generation services to operate the platform.",
         "These providers only receive the information needed to perform their role within the service.",
         "If you choose to personalize a free tool with artificial intelligence, the role, experience level, optional context and base skills are sent temporarily to OpenAI to generate the result. The free-text context is not stored in our database or analytics events.",
+        "The resume analyzer reads your file in the browser. If you request an optional AI review, we send the excerpt you choose to OpenAI. We do not store that text in our database or analytics events. If you choose to use the sections in the builder, they are saved as a draft in the tab.",
       ],
     },
     {

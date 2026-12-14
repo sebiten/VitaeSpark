@@ -75,10 +75,10 @@ const formCopy = {
     changeTemplate: "Cambiar plantilla",
     clear: "Limpiar",
     basicTitle: "Datos básicos",
-    basicDescription: "Lo primero que va a leer una empresa.",
+    basicDescription: "Empezá por el puesto que buscás. Podés cambiar el diseño antes de pagar.",
     fullName: "Nombre completo",
     fullNamePlaceholder: "Ej: Sebastián López",
-    role: "Puesto o perfil",
+    role: "¿Qué puesto buscás?",
     rolePlaceholder: "Ej: Desarrollador web junior",
     contact: "Contacto",
     contactPlaceholder:
@@ -146,7 +146,7 @@ const formCopy = {
     changeTemplate: "Change template",
     clear: "Clear",
     basicTitle: "Basic details",
-    basicDescription: "The first information a recruiter will read.",
+    basicDescription: "Start with the job you want. You can change the design before paying.",
     fullName: "Full name",
     fullNamePlaceholder: "Example: Sebastian Lopez",
     role: "Target role",
@@ -212,6 +212,7 @@ type Props = {
   currentUserId?: string;
   language: AppLanguage;
   draftData: DatosCVFormulario;
+  startHint?: string;
   onGenerated: (data: RespuestaCV["cv"]) => void;
   onDraftChange: (data: DatosCVFormulario) => void;
   fotoUrl: string | null;
@@ -228,6 +229,7 @@ export default function CVFormStep({
   currentUserId,
   language,
   draftData,
+  startHint,
   onGenerated,
   onDraftChange,
   fotoUrl,
@@ -534,7 +536,11 @@ export default function CVFormStep({
 
   return (
     <CVFormWizard
-      copy={{ ...copy, ...getCvFormContext(form.watch("puesto"), language, form.watch("experienceMode") === "no-experience") }}
+      copy={{
+        ...copy,
+        ...getCvFormContext(form.watch("puesto"), language, form.watch("experienceMode") === "no-experience"),
+        basicDescription: startHint ?? copy.basicDescription,
+      }}
       language={language}
       template={template}
       templateName={templateName}

@@ -49,6 +49,15 @@ describe("GA4 funnel events", () => {
     });
   });
 
+  it("no atribuye un checkout al ver el precio o hacer clic antes de la redirección", () => {
+    recordGaFunnelEvent("checkout_viewed");
+    recordGaFunnelEvent("payment_clicked");
+    expect(window.gtag).toHaveBeenCalledTimes(2);
+    recordGaFunnelEvent("payment_started", { value: 1999, currency: "ARS" });
+    expect(window.gtag).toHaveBeenCalledTimes(4);
+    expect(window.gtag).toHaveBeenLastCalledWith("event", "begin_checkout", { value: 1999, currency: "ARS" });
+  });
+
   it("no inventa equivalencias para eventos ajenos al funnel", () => {
     recordGaFunnelEvent("blog_scroll_depth", { percent: 50 });
 

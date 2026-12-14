@@ -242,7 +242,14 @@ export function BlogArticlePage({
                   <BlogContextualAction path={path} label={contextualLabel} />
                 ) : null}
 
-                {index === diagnosticIndex ? <BlogCvDiagnosticCta path={path} /> : null}
+                {index === diagnosticIndex && (
+                  ["/blog/como-mejorar-mi-curriculum", "/blog/errores-en-el-curriculum", "/blog/como-hacer-un-cv-ats"].includes(path) ? (
+                    <Link href="/herramientas/analizador-cv" className="mt-8 block rounded-2xl border border-violet-300/20 bg-violet-400/5 p-5 hover:bg-violet-400/10">
+                      <span className="block text-sm text-white/75">¿Ya tenés un CV? Revisá el orden del texto y compará tus habilidades con el aviso.</span>
+                      <span className="mt-2 inline-flex items-center gap-2 font-medium text-[#C4B5FD]">Analizar mi CV gratis <ArrowRight size={16} /></span>
+                    </Link>
+                  ) : <BlogCvDiagnosticCta path={path} />
+                )}
               </div>
             ))}
           </div>

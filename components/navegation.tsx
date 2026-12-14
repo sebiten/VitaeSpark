@@ -5,7 +5,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useState } from "react";
-import { ArrowRight, FileText, HomeIcon, Menu, Paperclip, X } from "lucide-react";
+import { ArrowRight, FileText, HomeIcon, Menu, Paperclip, ScanText, X } from "lucide-react";
 import { AuthControls } from "@/components/auth-controls";
 
 interface CustomButtonProps {
@@ -158,7 +158,10 @@ export function Navegation() {
             <Paperclip className="h-4 w-4" />
             Crear CV
           </CustomLinkButton>
-          <CustomLinkButton href="/" variant="ghost" size="sm">
+          <CustomLinkButton href="/herramientas/analizador-cv" variant="ghost" size="sm">
+            <ScanText className="size-4" /> Analizar CV
+          </CustomLinkButton>
+          <CustomLinkButton href="/" variant="ghost" size="sm" className="hidden lg:inline-flex">
             <HomeIcon className="h-4 w-4" />
             Inicio
           </CustomLinkButton>
@@ -211,6 +214,9 @@ export function Navegation() {
 
       {menuOpen && (
         <div className="space-y-3 border-t border-[#27272A]/50 bg-[#0F0F10] px-4 py-4 md:hidden">
+          <CustomLinkButton href="/herramientas/analizador-cv" variant="ghost" onClick={() => setMenuOpen(false)}>
+            <ScanText className="size-4" /> Analizar mi CV gratis
+          </CustomLinkButton>
           <AuthControls mobile onNavigate={() => setMenuOpen(false)} />
         </div>
       )}

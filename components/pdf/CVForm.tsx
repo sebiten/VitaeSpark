@@ -144,7 +144,8 @@ export default function CVForm({
   const pendingCvIdRef = useRef<string | null>(null);
   const purchaseKeyRef = useRef<string | null>(null);
   const [cvData, setCvData] = useState<RespuestaCV["cv"] | null>(null);
-  const [activeTab, setActiveTab] = useState<FlowStep>(explicitTemplate ? "form" : "template");
+  const [activeTab, setActiveTab] = useState<FlowStep>("form");
+  const formStartedRef = useRef(false);
   const draftDataRef = useRef<DatosCVFormulario>(createEmptyDraft());
   const [draftPhotoUrl, setDraftPhotoUrl] = useState<string | null>(null);
   const [templateFlowTarget, setTemplateFlowTarget] = useState<"form" | "preview">(
@@ -278,15 +279,6 @@ export default function CVForm({
         ...attribution,
       });
 
-      if (nextStep === "form") {
-        recordAnalyticsEvent({
-          event_name: "form_started",
-          language: initialLanguage,
-          template: templateId,
-          ...attribution,
-        });
-      }
-
       navigateToStep(nextStep);
       setTemplateFlowTarget("form");
     }, [cvData, initialLanguage, navigateToStep, templateFlowTarget]);
@@ -335,6 +327,17 @@ export default function CVForm({
     pendingCvIdRef.current = id;
     setPendingCvId(id);
     writeStoredDraft(null, "preview");
+  };
+
+  const handleFormStart = () => {
+    if (formStartedRef.current) return;
+    formStartedRef.current = true;
+    recordAnalyticsEvent({
+      event_name: "form_started",
+      language: initialLanguage,
+      template: selectedTemplateRef.current,
+      ...getLandingAttribution(),
+    });
   };
 
   const handleDraftChange = useCallback(
@@ -552,18 +555,19 @@ export default function CVForm({
             skillsTransfer,
           );
           draftDataRef.current = restoredData;
-          setRecommendedTemplate(getRecommendedTemplateForRole(restoredData.puesto));
+          const suggested = getRecommendedTemplateForRole(restoredData.puesto);
+          setRecommendedTemplate(suggested);
+          selectedTemplateRef.current = explicitTemplate ?? suggested;
+          setSelectedTemplate(selectedTemplateRef.current);
           createIntentRef.current = "skills";
           setCreateIntent("skills");
           generatedCvRef.current = null;
           setCvData(null);
-          activeTabRef.current = explicitTemplate ? "form" : "template";
-          setActiveTab(activeTabRef.current);
           suspendAutosaveRef.current = false;
-          writeStoredDraft(null, activeTabRef.current);
-          toast.success(
-            "Cargamos tu puesto y habilidades. Elegí una plantilla para continuar.",
-          );
+          writeStoredDraft(null, "form");
+          toast.success(initialLanguage === "en"
+            ? "Your role and skills are ready to review."
+            : "Cargamos tu puesto y habilidades. Podés revisarlos en el formulario.");
           return;
         }
 
@@ -575,7 +579,7 @@ export default function CVForm({
           const roleIntent = createIntentRef.current === "general" ? "job-specific" : createIntentRef.current;
           createIntentRef.current = roleIntent;
           setCreateIntent(roleIntent);
-          writeStoredDraft(null, explicitTemplate ? "form" : "template");
+          writeStoredDraft(null, "form");
         }
 
         if (initialResumeAction === "checkout") {
@@ -623,11 +627,10 @@ export default function CVForm({
         generatedCvRef.current = null;
         setCvData(null);
         setResumeAction(null);
-        activeTabRef.current = "template";
-        setActiveTab("template");
-        setTemplateFlowTarget("form");
+        activeTabRef.current = "form";
+        setActiveTab("form");
         suspendAutosaveRef.current = false;
-        writeStoredDraft(null, "template");
+        writeStoredDraft(null, "form");
         toast.success(
           "Sumamos las nuevas habilidades sin borrar los datos que ya tenías.",
         );
@@ -971,16 +974,6 @@ export default function CVForm({
   return (
     <div className="mx-auto w-full overflow-x-hidden py-1 sm:py-2">
       <div className="mx-auto w-full max-w-6xl min-w-0">
-        {activeTab === "template" && intentMessage ? (
-          <div className="mx-auto mb-4 max-w-2xl border-b border-white/8 px-2 pb-4 text-center">
-            <p className="text-sm font-semibold text-[#F6F2EA]">
-              {intentMessage.title}
-            </p>
-            <p className="mx-auto mt-1 max-w-xl text-xs leading-5 text-white/48">
-              {intentMessage.description}
-            </p>
-          </div>
-        ) : null}
         <Tabs
           value={activeTab}
           onValueChange={(step) => navigateToStep(step as FlowStep)}
@@ -998,14 +991,19 @@ export default function CVForm({
             />
           </TabsContent>
 
-          <TabsContent value="form" className="space-y-6">
-            <CommercialOffer language={initialLanguage} initialCountryCode={initialCountryCode} />
+          <TabsContent value="form" className="space-y-3" onInputCapture={handleFormStart} onSubmitCapture={handleFormStart}>
+            <CommercialOffer
+              language={initialLanguage}
+              initialCountryCode={initialCountryCode}
+              className="mx-auto max-w-5xl px-1 text-xs leading-5 text-white/65 sm:px-0 sm:text-sm"
+            />
             {selectedTemplate ? (
               <CVFormStep
                 template={selectedTemplate}
                 currentUserId={runtimeUser?.id}
                 language={initialLanguage}
                 draftData={draftDataRef.current}
+                startHint={initialLanguage === "es" ? intentMessage?.title : undefined}
                 onGenerated={handleFormCompleted}
                 onDraftChange={handleDraftChange}
                 fotoUrl={draftPhotoUrl}

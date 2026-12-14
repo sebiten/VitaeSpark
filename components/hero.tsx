@@ -20,21 +20,21 @@ import WelcomeHero from "./WelcomeHero";
 const editPasses = [
   {
     title: "Perfil",
-    before: "Soy responsable, proactivo y con ganas de trabajar.",
+    before: "Trabajé en un kiosco, atendía a la gente y cobraba.",
     after:
-      "Perfil orientado a atención y tareas administrativas, con experiencia en agenda, trato con personas y organización de información.",
+      "Experiencia en atención al público y manejo de caja en un comercio de barrio.",
   },
   {
     title: "Experiencia",
-    before: "Atención al cliente y tareas varias.",
+    before: "Me preguntaban precios por WhatsApp y anotaba los pedidos en Excel.",
     after:
-      "Gestioné consultas presenciales y telefónicas, actualicé planillas y coordiné derivaciones internas con seguimiento diario.",
+      "Respondí consultas de precios por WhatsApp y registré los pedidos en Excel.",
   },
   {
     title: "Habilidades",
-    before: "Comunicación, puntualidad, trabajo en equipo.",
+    before: "Reponía mercadería y avisaba cuando faltaban productos.",
     after:
-      "Agenda, atención telefónica, carga de datos, documentación, Excel básico y seguimiento de consultas.",
+      "Reposición de mercadería, control de faltantes y comunicación con el equipo.",
   },
 ];
 
@@ -130,14 +130,13 @@ export default function Home() {
             className="max-w-xl"
           >
             <p className="text-[11px] font-medium uppercase tracking-[0.2em] text-[#D7C8FF]/76">
-              El problema real
+              Antes y después
             </p>
             <h2 className="mt-4 text-balance text-3xl font-semibold tracking-[-0.045em] text-[#F6F2EA] sm:text-5xl">
-              No falta experiencia. Falta forma.
+              Así se leen tus tareas en el CV
             </h2>
             <p className="mt-5 max-w-[34rem] text-base leading-8 text-[#D8D2C8]/68">
-              La mayoría de los CVs fallan antes de la entrevista: dicen poco,
-              suenan genéricos o esconden lo importante.
+              Tres ejemplos de cómo la IA puede mejorar la redacción a partir de lo que contás.
             </p>
           </motion.div>
 

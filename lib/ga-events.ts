@@ -10,8 +10,8 @@ declare global {
 
 const recommendedGaEvents: Partial<Record<string, string>> = {
   cv_generated: "generate_lead",
-  checkout_viewed: "begin_checkout",
-  payment_started: "add_payment_info",
+  // Only a checkout created by the provider starts the GA checkout funnel.
+  payment_started: "begin_checkout",
   payment_completed: "purchase",
 };
 

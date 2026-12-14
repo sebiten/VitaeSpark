@@ -59,9 +59,9 @@ const checkoutCopy = {
     loadingPreview: "Preparando vista previa...",
     title: "Tu CV está listo para revisar",
     subtitle:
-      "Revisa lo que escribió la IA y edita lo que necesites antes de pagar la descarga del PDF sin marca de agua.",
+      "Revisá el contenido y elegí el diseño. Al pagar, descargás el PDF sin marca de agua.",
     protectedTitle: "Tu CV, antes de descargarlo",
-    protectedText: "La marca de agua se elimina despues del pago.",
+    protectedText: "La marca de agua se elimina después del pago.",
     viewCv: "Ampliar CV",
     unlock: "Desbloquear PDF",
     close: "Cerrar",
@@ -71,16 +71,16 @@ const checkoutCopy = {
     finalTitle: "Desbloquea el PDF final",
     finalText:
       "Tu CV queda guardado en tu perfil para editar datos y volver a descargarlo con la plantilla elegida.",
-    singlePayment: "Pago unico",
-    noSubscription: "Sin suscripcion",
+    singlePayment: "Pago único",
+    noSubscription: "Sin suscripción",
     previewBeforePay: "Marca de agua temporal",
     secure: "Mercado Pago procesa el pago de forma segura",
     priceValue: PRICING.mercadoPago.shortLabel,
     priceCurrency: PRICING.mercadoPago.currency,
     processingPayment: "Procesando pago...",
     processing: "Procesando...",
-    also: "o tambien",
-    includedTitle: "Despues del pago",
+    also: "o también",
+    includedTitle: "Después del pago",
     includedItems: [
       "Descarga inmediata del PDF sin marca de agua",
       "CV guardado y editable desde tu perfil",
@@ -108,7 +108,7 @@ const checkoutCopy = {
     continueWithoutPhoto: "Continuar sin foto",
     emailTitle: "¿Dónde te enviamos tu CV?",
     emailText:
-      "Usaremos este email para identificar la compra y enviarte el acceso permanente después del pago.",
+      "Después del pago te enviamos el enlace para volver a descargar y editar tu CV.",
     emailLabel: "Email de entrega",
     emailPlaceholder: "tu@email.com",
     emailContinue: "Continuar a",
@@ -170,7 +170,7 @@ const checkoutCopy = {
     continueWithoutPhoto: "Continue without photo",
     emailTitle: "Where should we send your resume?",
     emailText:
-      "We use this email to identify the purchase and send your permanent access after payment.",
+      "After payment, we’ll send a link to edit and download your resume again.",
     emailLabel: "Delivery email",
     emailPlaceholder: "you@email.com",
     emailContinue: "Continue to",
@@ -522,12 +522,6 @@ export default function CVPreviewStepPurple({
     return () => observer.disconnect();
   }, [currentUser, language, template]);
 
-  const scrollToCheckout = () => {
-    document
-      .getElementById("checkout-panel")
-      ?.scrollIntoView({ behavior: "smooth", block: "start" });
-  };
-
   const paymentInProgress = loading || loadingPayPal || preparingGuestCheckout;
   const paymentUnavailable =
     paymentInProgress || photoSyncState !== "idle";
@@ -536,15 +530,15 @@ export default function CVPreviewStepPurple({
   const paypalIsPrimary = market === "international";
   const primaryPayment = paypalIsPrimary ? PRICING.paypal : PRICING.mercadoPago;
   const primaryPaymentPrice = primaryPayment.label;
-  const primaryPaymentCta = showDirectCheckout
-    ? paypalIsPrimary
-      ? language === "en"
-        ? copy.unlock
-        : `Pagar ${PRICING.paypal.label}`
-      : `Pagar ${PRICING.mercadoPago.label}`
-    : paypalIsPrimary
-      ? copy.signInToPayInternational
-      : copy.signInToPay;
+  const primaryProvider = paypalIsPrimary ? "PayPal" : "Mercado Pago";
+  const primaryPaymentCta = !showDirectCheckout
+    ? language === "en" ? "Sign in to pay" : "Ingresar para pagar"
+    : language === "en" ? "Pay and unlock PDF" : "Pagar y desbloquear PDF";
+  const mobileCta = paymentInProgress
+    ? copy.processing
+    : photoSyncState === "uploading"
+      ? copy.photoSyncing
+      : photoSyncState === "error" ? copy.photoSyncError : primaryPaymentCta;
   const securePaymentCopy = paypalIsPrimary
     ? language === "en"
       ? copy.secure
@@ -564,7 +558,7 @@ export default function CVPreviewStepPurple({
   };
 
   const requestPayment = (method: "mercado_pago" | "paypal") => {
-    if (paymentUnavailable) return;
+    if (paymentUnavailable || checkoutInFlight.current || preparingGuestRef.current) return;
     recordAnalyticsEvent({ event_name: "payment_clicked", stage: "checkout", payment_provider: method, template, language, is_guest: !currentUser || currentUser.isAnonymous, cv_id: pendingCvId ?? undefined });
     track("Checkout Payment Clicked", { method, template, language, ...getLandingAttribution() });
     if (!currentUser && guestCheckoutEnabled) {
@@ -645,32 +639,32 @@ export default function CVPreviewStepPurple({
   };
 
   return (
-    <div className="mx-auto w-full max-w-6xl space-y-6 overflow-x-hidden pb-24 sm:pb-0">
+    <div className="mx-auto w-full max-w-6xl space-y-3 sm:space-y-6 overflow-x-hidden pb-[calc(8rem+env(safe-area-inset-bottom))] sm:pb-0">
       <div className="mx-auto max-w-[340px] space-y-2 text-left sm:max-w-none sm:text-center">
         <h2 className="text-[1.65rem] font-bold leading-tight text-white sm:text-3xl">
-          {copy.title}
+          <span className="sm:hidden">{language === "en" ? "Review your resume" : "Revisá tu CV"}</span>
+          <span className="hidden sm:inline">{copy.title}</span>
         </h2>
         <p className="max-w-[320px] text-sm leading-6 text-slate-400 sm:mx-auto sm:max-w-none sm:text-base">
-          {copy.subtitle}
+          <span className="sm:hidden">{language === "en" ? "Pay once for a watermark-free PDF and future edits." : "Pagá una vez por el PDF sin marca de agua y editalo después desde tu perfil."}</span>
+          <span className="hidden sm:inline">{copy.subtitle}</span>
         </p>
       </div>
 
       <div className="grid min-w-0 items-start gap-6 lg:grid-cols-[minmax(0,1fr)_420px]">
         <div className="relative min-w-0 overflow-hidden rounded-2xl border border-white/10 bg-[#2A2A2D] shadow-2xl shadow-black/30 sm:bg-white">
-          <div className="flex items-center justify-between gap-3 border-b border-white/10 bg-[#15151A] px-4 py-3 text-white sm:hidden">
-            <div className="min-w-0">
-              <p className="text-sm font-semibold">{copy.protectedTitle}</p>
-              <p className="mt-0.5 text-xs text-white/65">
-                {copy.protectedText}
-              </p>
-            </div>
-            <button type="button" disabled={paymentInProgress} onClick={onBack} className="inline-flex min-h-11 shrink-0 items-center gap-1.5 rounded-lg px-2 text-xs font-semibold text-[#C4B5FD] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#A78BFA]">
-              <ArrowLeft className="h-4 w-4" />
+          <div className="flex items-center justify-between gap-1 border-b border-white/10 bg-[#15151A] px-2 py-1 text-white sm:hidden">
+            <button type="button" disabled={paymentInProgress} onClick={onBack} className="inline-flex min-h-11 items-center gap-1.5 rounded-lg px-2 text-xs font-semibold focus-visible:ring-2 focus-visible:ring-[#A78BFA]">
+              <ArrowLeft className="size-4" />
               {language === "en" ? "Edit details" : "Editar datos"}
+            </button>
+            <button type="button" disabled={paymentInProgress} onClick={onChangeTemplate} className="inline-flex min-h-11 items-center gap-1.5 rounded-lg px-2 text-xs font-semibold text-[#C4B5FD] focus-visible:ring-2 focus-visible:ring-[#A78BFA]">
+              <Palette className="size-4" />
+              {copy.changeTemplate}
             </button>
           </div>
           <div
-            className="relative mx-auto h-[min(62dvh,540px)] min-h-[320px] w-full max-w-full overflow-y-auto overscroll-contain sm:aspect-[1/1.414] sm:h-auto sm:min-h-0 sm:overflow-hidden"
+            className="relative mx-auto h-[min(62dvh,540px)] min-h-[320px] w-full max-w-full overflow-y-auto sm:aspect-[1/1.414] sm:h-auto sm:min-h-0 sm:overflow-hidden"
             tabIndex={canRenderInlinePreview ? undefined : 0}
             role="region"
             aria-label={language === "en" ? "Resume preview" : "Vista previa del CV"}
@@ -720,15 +714,6 @@ export default function CVPreviewStepPurple({
           >
             {language === "en" ? "View PDF layout" : "Ver diseño PDF"}
           </button>
-          </div>
-          <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-white/10 bg-[#15151A] p-3">
-            <div>
-              <p className="text-base font-bold text-white">{primaryPaymentPrice}</p>
-              <p className="text-xs text-white/60">{copy.singlePayment} · {copy.noSubscription}</p>
-            </div>
-            <button type="button" onClick={scrollToCheckout} className="min-h-12 rounded-xl bg-[#7C3AED] px-4 text-sm font-bold text-white transition hover:bg-[#6D28D9] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white">
-              {language === "en" ? "Download PDF" : "Descargar PDF"}
-            </button>
           </div>
         </div>
 
@@ -781,13 +766,13 @@ export default function CVPreviewStepPurple({
             </div>
 
             <div className="z-20 shrink-0 border-t border-white/10 bg-[#111113]/95 px-4 pb-[calc(0.75rem+env(safe-area-inset-bottom))] pt-3 backdrop-blur">
-              <p className="mb-3 text-center text-sm font-semibold">{primaryPaymentPrice} · {copy.noSubscription}</p>
+              <p className="mb-2 text-center text-xs font-medium">{primaryPaymentPrice} · {primaryProvider} · {copy.singlePayment}</p>
               <div className="grid grid-cols-[1fr_auto] gap-2">
                 <button
                   type="button"
                   onClick={handlePrimaryPaymentFromPreview}
                   disabled={paymentUnavailable}
-                  className={`flex h-12 items-center justify-center gap-2 rounded-xl px-4 text-sm font-semibold text-white transition disabled:cursor-not-allowed disabled:opacity-70 ${
+                  className={`flex min-h-12 items-center justify-center gap-2 rounded-xl px-2 py-2 text-sm leading-tight font-semibold text-white transition disabled:cursor-not-allowed disabled:opacity-70 ${
                     paypalIsPrimary
                       ? "bg-[#0070BA] hover:bg-[#005EA6]"
                       : "bg-[#009EE3] hover:bg-[#008FCC]"
@@ -798,9 +783,7 @@ export default function CVPreviewStepPurple({
                   ) : (
                     <LockKeyhole className="h-4 w-4" />
                   )}
-                  {photoSyncState === "uploading"
-                    ? copy.photoSyncing
-                    : primaryPaymentCta}
+                  {mobileCta}
                 </button>
                 <DialogClose asChild>
                   <button className="flex h-12 items-center justify-center rounded-xl border border-white/12 bg-white/[0.04] px-4 text-sm font-semibold text-white/80">
@@ -817,7 +800,7 @@ export default function CVPreviewStepPurple({
           className="scroll-mt-24 min-w-0 border-white/10 bg-[#15151A] text-white shadow-2xl shadow-black/30"
         >
           <CardContent className="space-y-4 p-4 sm:p-5">
-            <div className="flex flex-wrap items-center justify-between gap-2">
+            <div className="hidden flex-wrap items-center justify-between gap-2 sm:flex">
               <button
                 type="button"
                 disabled={paymentInProgress}
@@ -1119,18 +1102,18 @@ export default function CVPreviewStepPurple({
           if (!preparingGuestCheckout) setGuestEmailOpen(open);
         }}
       >
-        <DialogContent className="w-[calc(100vw-2rem)] max-w-md rounded-[1.75rem] border-white/10 bg-[#15151A] p-0 text-white shadow-2xl shadow-black/50 [&>button]:text-white/55">
+        <DialogContent className="max-h-[90dvh] overflow-y-auto overscroll-contain w-[calc(100vw-2rem)] max-w-md rounded-[1.75rem] border-white/10 bg-[#15151A] p-0 text-white shadow-2xl shadow-black/50 [&>button]:text-white/55">
           <form
             onSubmit={(event) => {
               event.preventDefault();
               void handleGuestEmailSubmit();
             }}
           >
-            <div className="border-b border-white/8 px-5 py-5 sm:px-6">
-              <div className="flex h-11 w-11 items-center justify-center rounded-2xl border border-[#67D2FF]/20 bg-[#67D2FF]/10 text-[#67D2FF]">
+            <div className="border-b border-white/8 px-4 py-3 sm:px-6 sm:py-5">
+              <div className="hidden sm:flex h-11 w-11 items-center justify-center rounded-2xl border border-[#67D2FF]/20 bg-[#67D2FF]/10 text-[#67D2FF]">
                 <Mail className="h-5 w-5" />
               </div>
-              <DialogTitle className="mt-4 text-xl font-bold tracking-[-0.02em]">
+              <DialogTitle className="pr-6 text-xl font-bold tracking-[-0.02em] sm:mt-4">
                 {copy.emailTitle}
               </DialogTitle>
               <DialogDescription className="mt-2 text-sm leading-6 text-white/58">
@@ -1138,15 +1121,15 @@ export default function CVPreviewStepPurple({
               </DialogDescription>
             </div>
 
-            <div className="space-y-4 px-5 py-5 sm:px-6">
+            <div className="space-y-3 px-4 py-3 sm:space-y-4 sm:px-6 sm:py-5">
               <div className="flex items-center justify-between gap-3 rounded-xl bg-white/[0.04] p-3 text-sm">
                 <span>{copy.singlePayment} · {selectedProvider}</span>
-                <strong>{selectedPayment.label}</strong>
+                <strong className="shrink-0">{selectedPayment.label}</strong>
               </div>
               <p className="text-xs leading-5 text-white/60">
                 {language === "en"
-                  ? "No VitaeSpark account needed. You will complete payment securely on the provider’s website."
-                  : "No necesitás crear una cuenta en VitaeSpark. Completarás el pago en el sitio seguro del proveedor."}
+                  ? "No account needed. Pay securely on the provider’s site."
+                  : "Sin registro. Completás el pago en el sitio del proveedor."}
               </p>
               <label className="block">
                 <span className="text-[11px] font-semibold uppercase tracking-[0.16em] text-white/48">
@@ -1164,11 +1147,12 @@ export default function CVPreviewStepPurple({
                   }}
                   placeholder={copy.emailPlaceholder}
                   aria-invalid={Boolean(guestEmailError)}
-                  className="mt-2 h-12 w-full rounded-xl border border-white/12 bg-[#0F0F12] px-4 text-sm text-white outline-none transition placeholder:text-white/28 focus:border-[#67D2FF]/55 focus:ring-2 focus:ring-[#67D2FF]/12"
+                  aria-describedby={guestEmailError ? "guest-email-error" : undefined}
+                  className="mt-2 h-12 w-full rounded-xl border border-white/12 bg-[#0F0F12] px-4 text-base text-white outline-none transition placeholder:text-white/28 focus:border-[#67D2FF]/55 focus:ring-2 focus:ring-[#67D2FF]/12"
                 />
               </label>
               {guestEmailError ? (
-                <p className="text-xs font-medium text-rose-300">
+                <p id="guest-email-error" role="alert" className="text-xs font-medium text-rose-300">
                   {guestEmailError}
                 </p>
               ) : null}
@@ -1196,34 +1180,36 @@ export default function CVPreviewStepPurple({
       </Dialog>
 
       <div data-checkout-offer className="fixed inset-x-0 bottom-0 z-40 border-t border-white/10 bg-[#101013]/95 px-4 pb-[calc(0.75rem+env(safe-area-inset-bottom))] pt-3 shadow-2xl shadow-black/40 backdrop-blur sm:hidden">
-        <div className="mx-auto flex max-w-md items-center gap-3">
-          <div className="min-w-0 flex-1">
-            <p className="text-sm font-bold leading-none text-white">
-              {primaryPaymentPrice}
-            </p>
-            <p className="mt-1 truncate text-[11px] font-medium text-white/55">
-              {copy.noSubscription}
-            </p>
+        <div className="mx-auto max-w-md space-y-2">
+          <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-1">
+            <strong className="text-base tabular-nums text-white">{primaryPaymentPrice}</strong>
+            <span className="text-xs text-white/75">{copy.singlePayment} · {copy.noSubscription}</span>
           </div>
-          <button
-            type="button"
-            onClick={handlePrimaryPayment}
-            disabled={paymentUnavailable}
-            className={`inline-flex h-12 min-w-[180px] items-center justify-center gap-2 rounded-xl px-4 text-sm font-bold text-white transition disabled:cursor-not-allowed disabled:opacity-70 ${
-              paypalIsPrimary
-                ? "bg-[#0070BA] hover:bg-[#005EA6]"
-                : "bg-[#009EE3] hover:bg-[#008FCC]"
-            }`}
-          >
-            {paymentInProgress || photoSyncState === "uploading" ? (
-              <Loader2 className="h-4 w-4 animate-spin" />
-            ) : (
-              <LockKeyhole className="h-4 w-4" />
-            )}
-            {photoSyncState === "uploading"
-              ? copy.photoSyncing
-              : primaryPaymentCta}
-          </button>
+          {checkoutRecoveryUrl ? (
+            <a href={checkoutRecoveryUrl} className="flex min-h-12 items-center justify-center rounded-xl border border-amber-300/40 text-sm font-semibold text-amber-100">
+              {language === "en" ? "Review previous payment" : "Revisar el pago anterior"}
+            </a>
+          ) : (
+            <button
+              type="button"
+              onClick={handlePrimaryPayment}
+              disabled={paymentUnavailable}
+              aria-busy={paymentInProgress || photoSyncState === "uploading"}
+              className={`flex min-h-12 w-full items-center justify-center gap-2 rounded-xl px-3 py-2 text-sm font-bold text-white transition focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white disabled:opacity-70 ${
+                paypalIsPrimary ? "bg-[#0070BA] hover:bg-[#005EA6]" : "bg-[#007EB5] hover:bg-[#006A99]"
+              }`}
+            >
+              {paymentInProgress || photoSyncState === "uploading" ? (
+                <Loader2 className="size-4 shrink-0 animate-spin" />
+              ) : (
+                <LockKeyhole className="size-4 shrink-0" />
+              )}
+              <span>{mobileCta}</span>
+              {showDirectCheckout && !paymentUnavailable && (
+                <span className="shrink-0 border-l border-white/35 pl-2 text-xs font-medium">{primaryProvider}</span>
+              )}
+            </button>
+          )}
         </div>
       </div>
     </div>

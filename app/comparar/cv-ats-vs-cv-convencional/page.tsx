@@ -64,7 +64,7 @@ export default function CvAtsVsConvencionalPage() {
             "Versión para ATS en una columna. Experiencia laboral → Recepcionista · Clínica Sur · Marzo 2023 – Abril 2025. Coordiné turnos por teléfono y confirmé citas por correo.",
             "Prueba rápida: copiá todo el texto del PDF en un editor de texto sin formato. Si las fechas de varios empleos aparecen juntas, mové cada fecha al lado de su puesto y volvé a probar. Esta comprobación orienta, pero no reproduce todos los sistemas.",
           ],
-          link: { href: "/blog/como-hacer-un-cv-ats", label: "Revisar el resto de las secciones del CV" },
+          link: { href: "/herramientas/analizador-cv", label: "Comprobar cómo se lee mi PDF gratis" },
         },
         {
           title: "Qué es un CV preparado para ATS",

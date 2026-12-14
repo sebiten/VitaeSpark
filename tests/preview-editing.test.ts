@@ -63,11 +63,15 @@ beforeEach(() => {
 afterEach(async () => { if(root) await act(async () => root.unmount()); host.remove(); vi.unstubAllGlobals(); });
 
 describe("edición del preview sin regenerar", () => {
-  it("entrar con puesto conserva primer empleo sin inferir ausencia de antecedentes", async () => {
-    sessionStorage.removeItem(CREATE_DRAFT_KEY);
-    await mount({ initialRole: "Cajero/a", initialIntent: "first-job" });
-    expect(host.textContent).toContain("Podés crear un buen CV sin experiencia laboral");
-    expect(parseStoredCreateDraft(sessionStorage.getItem(CREATE_DRAFT_KEY))).toMatchObject({ intent: "first-job", data: { puesto: "Cajero/a", experienceMode: "with-experience" } });
+  it("la barra móvil inicia el checkout de invitado sin cobrar antes de indicar el correo", async () => {
+    sessionStorage.removeItem("vitaespark_guest_checkout_email");
+    await mount({ currentUser: null });
+    expect(host.textContent).not.toContain("Descargar PDF");
+    await click("Pagar y desbloquear PDF");
+    const dialog = document.querySelector('[role="dialog"]');
+    expect(dialog?.textContent).toContain("Mercado Pago");
+    expect(dialog?.textContent).toContain("$1.999 ARS");
+    expect(fetchMock).not.toHaveBeenCalled();
   });
   it("elimina el último antecedente, cancela, guarda, recarga y compra la versión vacía sin regenerar", async () => {
     const pendingCvId = "550e8400-e29b-41d4-a716-446655440000";
