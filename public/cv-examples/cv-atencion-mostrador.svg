@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 700 990" width="700" height="990" role="img" aria-labelledby="title">
+  <title id="title">Ejemplo de CV para primer empleo en atención al cliente en mostrador</title>
+  <style>
+    text { font: 20px Arial, sans-serif; fill: #17212b }
+    .name { font-size: 42px; font-weight: bold }
+    .role { font-size: 24px; font-weight: bold; fill: #305d7c }
+    .label { font-size: 18px; font-weight: bold; letter-spacing: 2px; fill: #305d7c }
+    .strong { font-weight: bold }
+    .note { font-size: 18px; fill: #526373 }
+  </style>
+  <rect width="700" height="990" fill="#fff"/>
+  <text x="48" y="84" class="name">Lucía Torres</text>
+  <text x="48" y="122" class="role">Atención al cliente en mostrador</text>
+  <text x="48" y="160" class="note">Córdoba, Argentina  ·  lucia@example.com  ·  [Teléfono]</text>
+  <path d="M48 190H652" stroke="#305d7c" stroke-width="4"/>
+  <path d="M48 248H652M48 426H652M48 636H652M48 767H652M48 892H652" stroke="#cbd5df"/>
+  <text x="48" y="236" class="label">PERFIL PROFESIONAL</text>
+  <text x="48" y="282">
+    <tspan x="48">Busco mi primer empleo en atención al público. En las</tspan>
+    <tspan x="48" dy="30">jornadas de orientación de mi escuela recibí a las familias</tspan>
+    <tspan x="48" dy="30">y las ayudé a encontrar el aula y el horario de cada actividad.</tspan>
+  </text>
+  <text x="48" y="414" class="label">ACTIVIDADES</text>
+  <text x="48" y="460" class="strong">Voluntariado en jornadas escolares</text>
+  <text x="48" y="492" class="note">Escuela del Centro  ·  Marzo de 2026</text>
+  <text x="48" y="532">
+    <tspan x="48">Respondí preguntas sobre inscripciones, registré las consultas</tspan>
+    <tspan x="48" dy="30">pendientes en una planilla y las derivé a secretaría.</tspan>
+  </text>
+  <text x="48" y="624" class="label">FORMACIÓN</text>
+  <text x="48" y="670" class="strong">Bachiller en Comunicación</text>
+  <text x="48" y="702" class="note">Escuela del Centro  ·  Diciembre de 2026</text>
+  <text x="48" y="755" class="label">HABILIDADES</text>
+  <text x="48" y="801">
+    <tspan x="48">Atención presencial, escucha activa y registro de consultas</tspan>
+    <tspan x="48" dy="30">en planillas.</tspan>
+  </text>
+  <text x="48" y="880" class="label">DISPONIBILIDAD</text>
+  <text x="48" y="926">Lunes a sábado, de 8 a 14 h.</text>
+</svg>

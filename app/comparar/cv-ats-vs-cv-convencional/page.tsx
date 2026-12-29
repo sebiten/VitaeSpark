@@ -2,9 +2,9 @@ import { MarketingPage } from "@/components/seo/MarketingPage";
 import { buildMetadata } from "@/lib/seo";
 
 export const metadata = buildMetadata({
-  title: "CV ATS vs. convencional: diferencias y ejemplo",
+  title: "CV ATS vs. CV convencional: diferencias y ejemplos",
   description:
-    "Compará la misma experiencia en dos formatos de CV. Elegí según el canal de envío y comprobá si el texto de tu PDF conserva el orden de lectura.",
+    "Compará un CV ATS y uno convencional con los mismos datos. Mirá los ejemplos de una y dos columnas y elegí el formato para un portal de empleo o un envío por correo.",
   path: "/comparar/cv-ats-vs-cv-convencional",
   keywords: [
     "cv ats vs cv convencional",
@@ -14,6 +14,76 @@ export const metadata = buildMetadata({
   ],
 });
 
+const differences = [
+  ["Formato", "Una columna con cada fecha junto al puesto.", "Dos columnas con habilidades y estudios en un lateral."],
+  ["Cuándo usarlo", "Si el portal completa campos al subir tu CV.", "Si lo enviás por correo y el diseño se lee bien en el celular."],
+  ["Qué revisar", "Que el portal importe bien empresa, cargo y fechas.", "Que al copiar el texto no se mezclen las columnas."],
+];
+
+function ResumeExample({ ats }: { ats: boolean }) {
+  return (
+    <figure className="flex min-w-0 flex-col gap-3">
+      <figcaption className="text-sm font-medium text-[#C4B5FD]">
+        {ats ? "CV ATS · Una columna" : "CV convencional · Dos columnas"}
+      </figcaption>
+      <div className="flex-1 rounded-xl bg-[#F4F4F1] p-4 text-[13px] leading-5 text-[#17212b]">
+        <div className="border-b-2 border-[#305d7c] pb-3">
+          <p className="text-xl font-bold tracking-tight">Ana Ríos</p>
+          <p className="font-medium text-[#305d7c]">Recepcionista</p>
+          <p className="mt-1">Córdoba · ana@example.com</p>
+        </div>
+        <div className={ats ? "space-y-4 pt-4" : "grid grid-cols-[40%_1fr] gap-3 pt-4 [overflow-wrap:anywhere]"}>
+          <div className={ats ? "" : "border-r border-[#305d7c]/25 pr-2"}>
+            <p className="font-bold text-[#305d7c]">Habilidades</p>
+            <p>Agenda de turnos, Excel y atención telefónica.</p>
+            <p className="mt-3 font-bold text-[#305d7c]">Formación</p>
+            <p>Bachiller en Economía · Colegio Central · 2022</p>
+          </div>
+          <div>
+            <p className="font-bold text-[#305d7c]">Experiencia laboral</p>
+            <p className="font-semibold">Recepcionista · Clínica Sur</p>
+            <p>Mar 2023 – Abr 2025</p>
+            <p className="mt-1">Coordiné turnos por teléfono y confirmé citas por correo. Registré los cambios de horario en Excel.</p>
+          </div>
+        </div>
+      </div>
+    </figure>
+  );
+}
+
+function FormatComparison() {
+  return (
+    <>
+      <table className="w-full table-fixed text-left text-sm leading-6 text-white/75">
+        <caption className="sr-only">Diferencias entre los dos ejemplos de CV</caption>
+        <thead className="text-[#C4B5FD]">
+          <tr>
+            <th scope="col" className="w-1/4 py-3 pr-2">Aspecto</th>
+            <th scope="col" className="px-2">CV ATS</th>
+            <th scope="col" className="pl-2">CV convencional</th>
+          </tr>
+        </thead>
+        <tbody>
+          {differences.map(([aspect, ats, conventional]) => (
+            <tr key={aspect} className="border-t border-white/10 align-top">
+              <th scope="row" className="py-3 pr-2 font-medium text-white">{aspect}</th>
+              <td className="px-2 py-3">{ats}</td>
+              <td className="py-3 pl-2">{conventional}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+      <div className="grid gap-6 sm:grid-cols-2 sm:gap-4">
+        <ResumeExample ats />
+        <ResumeExample ats={false} />
+      </div>
+      <p className="text-[1.03rem] leading-8 text-white/70">
+        Probá con tu PDF. Copiá el texto en un editor y buscá el puesto. En el ejemplo, «Recepcionista» debería quedar junto a «Clínica Sur» y las fechas. Si se intercala la lista de habilidades, probá una sola columna. Esta prueba orienta, pero cada portal puede leer el archivo de forma distinta.
+      </p>
+    </>
+  );
+}
+
 export default function CvAtsVsConvencionalPage() {
   return (
     <MarketingPage
@@ -22,7 +92,7 @@ export default function CvAtsVsConvencionalPage() {
       exampleLinkLabel="Ver los dos formatos"
       ctaLabel="Crear mi CV"
       eyebrow="Comparación"
-      title="CV ATS vs. convencional: qué formato elegir"
+      title="CV ATS vs. CV convencional: qué formato elegir"
       description="Si el portal completa tus datos al subir el CV, usá secciones claras y revisá los campos importados. Si lo enviás por correo, priorizá que se vean el puesto, la empresa y las fechas de un vistazo."
       intro={[
         "Un ATS es un sistema que ayuda a gestionar postulaciones. Un CV convencional también puede funcionar en esos sistemas si los datos de cada empleo se leen juntos y el texto se puede seleccionar.",
@@ -57,13 +127,11 @@ export default function CvAtsVsConvencionalPage() {
       ]}
       sections={[
         {
-          title: "Ejemplo de CV ATS y convencional con la misma experiencia",
+          title: "CV ATS y convencional con la misma experiencia",
           paragraphs: [
-            "Ejemplo ficticio de recepción. En ambos casos, la persona hizo el mismo trabajo. Lo que cambia es dónde aparecen las fechas y cómo se identifica la sección.",
-            "Convencional en dos columnas. A la izquierda figura «Marzo 2023 – Abril 2025». A la derecha, bajo «Mi recorrido», se lee «Recepcionista · Clínica Sur. Coordiné turnos por teléfono y confirmé citas por correo».",
-            "Versión para ATS en una columna. Experiencia laboral → Recepcionista · Clínica Sur · Marzo 2023 – Abril 2025. Coordiné turnos por teléfono y confirmé citas por correo.",
-            "Prueba rápida: copiá todo el texto del PDF en un editor de texto sin formato. Si las fechas de varios empleos aparecen juntas, mové cada fecha al lado de su puesto y volvé a probar. Esta comprobación orienta, pero no reproduce todos los sistemas.",
+            "Estos dos ejemplos ficticios de una recepcionista muestran los mismos datos. Fijate dónde quedan las habilidades y los estudios al pasar de una columna a dos.",
           ],
+          content: <FormatComparison />,
           link: { href: "/herramientas/analizador-cv", label: "Comprobar cómo se lee mi PDF gratis" },
         },
         {
@@ -76,16 +144,8 @@ export default function CvAtsVsConvencionalPage() {
         {
           title: "Qué es un CV convencional",
           paragraphs: [
-            "Un CV convencional no está diseñado pensando en sistemas automatizados. Puede tener formato libre, elementos visuales, tablas, columnas múltiples o títulos de sección personalizados que una persona entendería bien pero un ATS no podría clasificar correctamente.",
-            "Esto no significa que sea peor: puede ser más creativo y visualmente atractivo. El problema es que depende del tipo de proceso y de si el reclutador usa o no sistemas de cribado automático.",
-          ],
-        },
-        {
-          title: "Diferencias clave entre ambos formatos",
-          paragraphs: [
-            "Estructura: un CV orientado a ATS usa títulos de sección estándar y un orden predecible. El convencional permite más libertad.",
-            "Diseño: podés usar color y jerarquías en ambos. Si el teléfono o el correo solo aparecen dentro de una imagen, escribilos también como texto.",
-            "Vocabulario: si la búsqueda pide manejo de agenda y lo hiciste, indicá qué herramienta usaste y para qué. Ese dato es útil en ambos formatos.",
+            "Un CV convencional puede tener una o varias columnas. En el ejemplo, el lateral permite ubicar las habilidades de un vistazo. Si al abrir el archivo en el celular tenés que ampliar la página para leerlas, conviene darles más espacio.",
+            "Podés usar color en ambos formatos. Escribí siempre el teléfono y el correo como texto, incluso si también usás íconos.",
           ],
         },
         {

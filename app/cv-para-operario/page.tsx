@@ -1,10 +1,11 @@
 import { MarketingPage } from "@/components/seo/MarketingPage";
+import { CvRoleExamples } from "@/components/seo/CvRoleExamples";
 import { buildMetadata } from "@/lib/seo";
 
 export const metadata = buildMetadata({
   title: "Currículum de operario de producción: ejemplo y tareas",
   description:
-    "Adapta un CV de fábrica o depósito. Incluye perfiles y frases para describir montaje, envasado, control de calidad y preparación de pedidos.",
+    "Copia un ejemplo de CV de operario de producción o almacén. Adapta el perfil, las habilidades y las tareas de envasado, montaje o control de calidad.",
   path: "/cv-para-operario",
   keywords: [
     "cv para operario",
@@ -24,14 +25,14 @@ export default function CvParaOperarioPage() {
       eyebrow="CV por profesión"
       ctaLabel="Crear mi CV de operario"
       title="Currículum de operario de producción: ejemplo y perfil profesional"
-      description="Copia el modelo de fábrica y elige las tareas que has realizado: montaje, envasado o control de calidad. Si tu puesto es de almacén o depósito, hay un segundo ejemplo."
+      description="Elige entre dos modelos completos de CV, uno de fábrica y otro de almacén o depósito. Adapta el perfil a las tareas que realizaste y añade las herramientas que utilizaste."
       intro={[
         "Piensa en tu último turno. ¿En qué punto de la línea trabajabas, qué material recibías y qué comprobabas antes de entregar el producto? Con esas respuestas puedes redactar tu experiencia para una fábrica de alimentación, una planta de montaje o un almacén.",
       ]}
       conversionCta={{
-        title: "Crea tu CV de operario con estructura profesional",
+        title: "Crea tu CV con las tareas de tu último turno",
         description:
-          "Escribe tus tareas reales y la IA las convierte en experiencia clara, habilidades útiles y un PDF listo para postular.",
+          "Indica tu puesto, qué preparabas y qué controles hacías. Revisa cómo queda tu experiencia en la vista previa antes de descargar el PDF.",
         label: "Crear mi CV de operario",
       }}
       exampleImage={{
@@ -76,49 +77,50 @@ export default function CvParaOperarioPage() {
           ],
         },
         {
-          title: "Ejemplo de CV de operario de depósito y logística",
+          title: "Ejemplo de currículum de operario de almacén o depósito",
           paragraphs: [
-            "Si tu experiencia fue en depósito, cambia el puesto objetivo y las tareas. No describas controles de línea de producción si en realidad preparabas pedidos o recibías mercadería.",
-            "Perfil profesional: Operario de depósito con experiencia en recepción de mercadería, preparación de pedidos y control de cantidades. Registré diferencias en [sistema o planilla utilizada] y coordiné la entrega de bultos para despacho.",
-            "Experiencia: Operario de depósito · [Empresa] · [Fechas]. Verifiqué productos contra remitos, ubiqué mercadería según indicaciones, preparé pedidos y comuniqué faltantes antes del despacho.",
-            "Habilidades: lectura de remitos, control de stock, etiquetado y orden del depósito. Añade autoelevador, maquinaria o licencia solo si cuentas con experiencia o habilitación real.",
+            "Si la oferta pide preparación de pedidos, destaca cómo identificabas cada producto y verificabas las cantidades. Adapta los datos de este ejemplo ficticio.",
+            "[Nombre y apellido] · Operario de almacén · [Ciudad] · [Teléfono] · [Correo electrónico]",
+            "Perfil profesional: Operario de depósito con experiencia en recepción de mercadería, preparación de pedidos y control de stock. Manejo de remitos y registro de diferencias en [sistema o planilla].",
+            "Experiencia: Operario de almacén · [Empresa] · [Fechas]. Comparé los bultos recibidos con el remito, ubiqué la mercadería por código y preparé pedidos según la lista de picking. Antes del despacho verifiqué las cantidades y avisé al encargado cuando faltaba un producto.",
+            "Formación: [Estudios] · [Institución] · [Estado y año].",
+            "Habilidades: Lectura de remitos, preparación de pedidos, etiquetado y control de inventario. Herramientas: [Lector de códigos o sistema que utilizaste].",
+            "Disponibilidad: [Días y turnos] · [Fecha de incorporación].",
           ],
         },
         {
-          title: "Currículum operario de producción: qué destacar primero",
+          title: "Perfil profesional de operario de producción según la tarea",
           paragraphs: [
-            "Suele sumar experiencia en producción, armado, embalaje, control de calidad, depósito, carga y descarga, uso de herramientas, limpieza del sector, mantenimiento básico y cumplimiento de normas de seguridad. Esas tareas explican mejor el perfil que una frase como 'trabajos generales'.",
-            "Si trabajaste por objetivos, turnos rotativos, líneas de producción o tareas físicas, conviene incluirlo porque muestra adaptación al ritmo del puesto.",
+            "Elige el ejemplo más cercano a tu puesto. Sustituye el producto y el control por los de tu línea de trabajo.",
           ],
-        },
-        {
-          title: "Perfil profesional de operario de producción: ejemplos",
-          paragraphs: [
-            "Producción: 'Operario con experiencia en armado, empaque y control visual en línea. Acostumbrado a registrar cantidades, detectar desvíos y coordinar la entrega del puesto entre turnos'.",
-            "Depósito o almacén: 'Operario con experiencia en recepción de mercadería, preparación de pedidos y control de stock. Manejo de remitos, ubicación de productos y registro de diferencias para su revisión'.",
-            "Elige la versión cercana a tu recorrido y concreta el rubro y las herramientas que utilizaste. El perfil puede ocupar tres o cuatro líneas; las tareas detalladas van en experiencia.",
-          ],
+          content: (
+            <CvRoleExamples examples={[
+              {
+                role: "Operario de envasado",
+                profile: "Operario de producción en una fábrica de alimentos con experiencia en envasado, etiquetado y preparación de cajas para despacho.",
+                experience: "Revisé el lote y el cierre de los envases, separé las unidades con etiquetas ilegibles y anoté las cajas terminadas en el parte del turno.",
+                skills: "Identificación de lotes, control de etiquetas y registro de producción.",
+              },
+              {
+                role: "Operario de montaje",
+                profile: "Operario de montaje de componentes metálicos con experiencia en preparación de piezas y armado según órdenes de fabricación.",
+                experience: "Comprobé los códigos de las piezas contra la orden de fabricación, armé los conjuntos y revisé el ajuste antes de entregarlos al siguiente puesto.",
+                skills: "Lectura de órdenes de trabajo, identificación de componentes y verificación de montaje.",
+              },
+              {
+                role: "Operario de control de calidad",
+                profile: "Operario con experiencia en inspección visual de piezas terminadas y registro de defectos de acabado por lote.",
+                experience: "Comparé las piezas con la muestra de referencia, separé las unidades con marcas y registré el lote y el tipo de defecto para revisión del responsable de calidad.",
+                skills: "Control visual, clasificación de defectos y registro de incidencias.",
+              },
+            ]} />
+          ),
         },
         {
           title: "Cómo convertir una tarea general en experiencia concreta",
           paragraphs: [
             "En lugar de 'tareas de fábrica', escribe la acción, el producto o proceso y el control realizado: 'Embalé piezas terminadas según la orden de trabajo, verifiqué cantidades y etiqueté los bultos para despacho'.",
             "Si puedes comprobar un resultado, añade el dato y su contexto. Si no tienes registros, describe tu alcance sin inventar porcentajes: sector atendido, tipo de producto, frecuencia del control o coordinación con otro turno.",
-          ],
-        },
-        {
-          title: "Frases de experiencia para envasado, montaje y control de calidad",
-          paragraphs: [
-            "Envasado: «Revisé el número de lote y el cierre de los envases antes de colocarlos en cajas para expedición».",
-            "Montaje: «Preparé las piezas según la orden de fabricación y comprobé el ajuste de cada conjunto antes de pasarlo al siguiente puesto».",
-            "Control visual: «Separé las unidades con defectos de acabado y registré la incidencia en el parte de producción». Elige el ejemplo que corresponda a tu tarea y sustituye el producto o el control por el que utilizabas.",
-          ],
-        },
-        {
-          title: "Qué cambiar según el tipo de fábrica",
-          paragraphs: [
-            "En alimentos, puedes describir envasado, identificación de lotes y registros de limpieza si realizabas esas tareas. En metalurgia, detalla las piezas, herramientas y controles de medidas que conoces.",
-            "En empaque o logística, prioriza armado de pedidos, etiquetado, control de cantidades y preparación de despachos. No copies una lista de máquinas de una oferta: diferencia las que operabas de aquellas con las que solo colaborabas.",
           ],
         },
         {

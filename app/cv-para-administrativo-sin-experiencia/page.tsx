@@ -2,14 +2,14 @@ import { MarketingPage } from "@/components/seo/MarketingPage";
 import { buildMetadata } from "@/lib/seo";
 
 export const metadata = buildMetadata({
-  title: "CV para Administrativo sin Experiencia: Ejemplo y Habilidades",
+  title: "CV de auxiliar administrativo sin experiencia: ejemplo y perfil",
   description:
-    "Crea un CV para administrativo sin experiencia con ejemplo de perfil, habilidades de organización, manejo de sistemas y formato profesional listo para descargar.",
+    "Adaptá un ejemplo completo de CV de auxiliar administrativo sin experiencia. Incluye perfiles para oficina y logística, tareas en Excel y un proyecto de compras.",
   path: "/cv-para-administrativo-sin-experiencia",
   keywords: [
     "cv para administrativo sin experiencia",
     "currículum administrativo sin experiencia",
-    "cv administrativo sin experiencia",
+    "currículum de auxiliar administrativo sin experiencia",
     "perfil administrativo sin experiencia",
     "ejemplo cv administrativo sin experiencia",
   ],
@@ -18,23 +18,31 @@ export const metadata = buildMetadata({
 export default function CvParaAdministrativoSinExperienciaPage() {
   return (
     <MarketingPage
+      prioritizeExample
+      exampleLinkLabel="Ver ejemplo completo de CV"
+      ctaLabel="Crear mi CV administrativo"
       path="/cv-para-administrativo-sin-experiencia"
       eyebrow="CV sin experiencia"
-      title="CV para administrativo sin experiencia: ejemplo y habilidades"
-      description="Mostrá tu capacidad organizativa, manejo de herramientas digitales y atención al detalle aunque sea tu primer empleo en administración."
+      title="CV de auxiliar administrativo sin experiencia"
+      description="Usá este ejemplo para mostrar cómo cargaste datos en Excel, ordenaste comprobantes o revisaste importes en un proyecto de clase. Adaptá el perfil a tu primera postulación."
+      conversionCta={{
+        title: "Armá tu primer CV administrativo",
+        description: "Elegí una tarea que hayas practicado, sumá tus estudios y revisá en la vista previa cómo queda tu perfil para la oferta.",
+        label: "Crear mi CV administrativo",
+      }}
       intro={[
-        "El trabajo administrativo requiere organización, precisión, manejo de información y herramientas digitales. Aunque no tengas experiencia formal, podés demostrar estas habilidades a través de estudios, cursos, proyectos académicos o experiencia informal.",
-        "VitaeSpark te ayuda a crear un CV administrativo profesional que destaque tu potencial desde el primer envío.",
+        "Para armar un currículum de auxiliar administrativo sin experiencia, elegí una tarea del aviso que ya hayas practicado. Si piden carga de datos, contá qué registraste, con qué herramienta y cómo verificaste el resultado.",
+        "Si fue un ejercicio de clase, usá el título «Proyecto académico» e indicá la institución. Así queda claro dónde aprendiste a trabajar con documentos y planillas.",
       ]}
       exampleImage={{
-        src: "/cv-examples/cv-primer-empleo.png",
-        alt: "Referencia visual de un CV inicial con actividades escolares y comunitarias",
-        caption: "Referencia visual general de primer empleo. El modelo en texto de esta página está adaptado al puesto; identifica proyectos y voluntariado como actividades, sin presentarlos como empleos."
+        src: "/cv-examples/cv-auxiliar-administrativo-sin-experiencia.svg",
+        alt: "CV de auxiliar administrativo sin experiencia con un proyecto de registro de compras en Excel",
+        caption: "Ejemplo ficticio de primer empleo administrativo. La carga de comprobantes figura como proyecto académico.",
       }}
       benefits={[
-        "Enfoca organización, precisión y manejo de herramientas digitales.",
-        "Sirve para empresas, oficinas, estudios profesionales y consultoras.",
-        "Estructura profesional con formato optimizado para ATS.",
+        "Modelo completo con un proyecto de compras en Excel.",
+        "Perfiles para apoyo de oficina y logística.",
+        "Ejemplos de tareas para demostrar tus habilidades.",
       ]}
       steps={[
         {
@@ -55,15 +63,15 @@ export default function CvParaAdministrativoSinExperienciaPage() {
       ]}
       sections={[
         {
-          title: "Ejemplo completo de CV: auxiliar administrativo — perfil inicial",
+          title: "Ejemplo de CV de auxiliar administrativo sin experiencia",
           paragraphs: [
-            "Modelo ficticio para adaptar. Reemplaza los campos entre corchetes y conserva solo actividades, formación y habilidades reales. Elimina cualquier sección que no corresponda.",
-            "[Nombre y apellido] · Auxiliar administrativo — perfil inicial · [Ciudad] · [Teléfono] · [Correo profesional].",
-            "Perfil: [Estudiante o egresado de formación real] con práctica en carga de datos y organización de documentos mediante [herramienta]. Interés en tareas de apoyo de oficina.",
-            "Proyecto o actividad real: Proyecto académico de registro de compras · [Institución, organización o contexto] · [Mes/año de inicio–mes/año de fin]. Cargué comprobantes de práctica en una planilla, ordené archivos por fecha y revisé importes contra los documentos del ejercicio. Presenté el registro al docente.",
-            "Formación: [Estudios realizados] · [Institución] · [Año de finalización o estado actual]. Cursos: [Curso relacionado, entidad y fecha; elimina este campo si no corresponde].",
-            "Habilidades: [Funciones de planilla que dominas]; clasificación de documentos; revisión de datos; redacción de correos.",
-            "Disponibilidad: [Días y horarios reales]. Revisa el contacto y elimina todos los campos pendientes antes de enviar el documento."
+            "Reemplazá los campos entre corchetes. Adaptá el proyecto a una actividad tuya y conservá solo las herramientas que hayas usado.",
+            "[Nombre y apellido] · Auxiliar administrativo · [Ciudad] · [Teléfono] · [Correo]",
+            "Perfil profesional: Busco mi primer empleo en administración. Durante mis estudios practiqué la carga de datos en Excel, la clasificación de comprobantes y el control de importes.",
+            "Proyecto académico de registro de compras · [Institución] · [Fecha]. Cargué fecha, proveedor e importe de cada comprobante en Excel. Filtré las compras por proveedor, calculé el total con SUMA y lo comparé con los documentos del ejercicio.",
+            "Formación: [Estudios] · [Institución] · [Año o estado actual].",
+            "Habilidades: Filtros y fórmulas de suma en Excel, archivo de documentos por fecha y revisión de datos.",
+            "Disponibilidad: [Días y horarios que podés cubrir].",
           ]
         },
         {
@@ -74,17 +82,17 @@ export default function CvParaAdministrativoSinExperienciaPage() {
           ],
         },
         {
-          title: "Ejemplo de perfil para administrativo inicial",
+          title: "Perfil profesional de auxiliar administrativo sin experiencia",
           paragraphs: [
-            "Una base útil puede ser: 'Perfil organizado y detallista orientado a la gestión administrativa, con habilidades en manejo de herramientas digitales, procesamiento de datos y comunicación escrita. Capacidad para aprender procesos rápidamente y mantener la confidencialidad de la información.'",
-            "Ajustalo al aviso: para recursos humanos, menciona organización de documentación si la practicaste; para finanzas, registro de datos; para logística, una actividad de inventario. No presentes conocimientos de estudio como experiencia laboral.",
+            "Para apoyo de oficina: «Busco mi primer puesto administrativo. En un curso de gestión documental organicé archivos por fecha, revisé que cada formulario estuviera completo y redacté correos para solicitar datos faltantes».",
+            "Para logística: «Me interesa el registro de pedidos e inventario. En una feria escolar llevé una planilla de entradas y salidas de productos y comparé el saldo con las unidades disponibles al cierre».",
           ],
         },
         {
           title: "Habilidades clave para administrativos sin experiencia",
           paragraphs: [
-            "Indica funciones concretas que hayas practicado: filtros y fórmulas en Excel, organización de archivos o redacción de correos. Describe una actividad que las respalde y evita asignarte un nivel intermedio sin poder demostrarlo.",
-            "Cursos de Excel avanzado, gestión de base de datos o Administración son muy valorados incluso sin experiencia formal.",
+            "Si usaste Excel, nombrá las funciones que podés explicar en una entrevista. «Filtré facturas por fecha y sumé los importes por proveedor» da más información que «manejo de Office».",
+            "Si usaste Hojas de cálculo de Google, nombrá esa herramienta. También podés describir cómo organizaste carpetas compartidas, actualizaste una agenda o redactaste correos.",
           ],
         },
       ]}

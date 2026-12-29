@@ -1,4 +1,5 @@
 import { MarketingPage } from "@/components/seo/MarketingPage";
+import { CvRoleExamples } from "@/components/seo/CvRoleExamples";
 import { LandingOffer } from "@/components/seo/LandingOffer";
 import { buildMetadata } from "@/lib/seo";
 
@@ -32,7 +33,7 @@ export default function CvParaMineriaPage() {
       path="/cv-para-mineria"
       eyebrow="CV por profesión"
       title="CV para minería: modelo y ejemplo para postular a una minera"
-      description="Consulta el ejemplo de ayudante de mina en texto o descarga el modelo ficticio en PDF. También puedes crear un CV con tus datos y descargarlo por un pago único."
+      description="Descarga gratis el ejemplo de ayudante de mina en PDF. Para otros puestos, consulta los perfiles y tareas de planta, mantenimiento y campamento. La descarga de tu CV personalizado tiene un pago único."
       ctaLabel="Crear mi CV para minería"
       offer={
         <>
@@ -44,13 +45,12 @@ export default function CvParaMineriaPage() {
         </>
       }
       intro={[
-        "Si buscas trabajo en minería, el CV tiene que mostrar rápido puesto objetivo, experiencia operativa, seguridad, disponibilidad y antecedentes cercanos al rubro. El reclutador no debería tener que adivinar si apuntas a planta, mina, mantenimiento, transporte, depósito o campamento.",
-        "VitaeSpark te ayuda a ordenar esa información en un currículum para minería claro, con perfil profesional, habilidades útiles y estructura ATS para mineras, contratistas y servicios industriales.",
+        "Usa el nombre del puesto del aviso como objetivo. En la experiencia conserva el cargo que tuviste y el sector donde trabajaste. Si pasas de un taller a una minera, explica qué herramientas preparabas y a qué equipo asistías.",
       ]}
       conversionCta={{
-        title: "Crea tu CV para minería en minutos",
+        title: "Crea tu CV para el puesto de la oferta",
         description:
-          "Carga tu experiencia, cursos, disponibilidad y puesto objetivo. La IA lo ordena en un CV profesional listo para descargar en PDF.",
+          "Indica tu puesto objetivo, las tareas que realizaste y los turnos que puedes cubrir. Revisa la vista previa antes de descargar tu PDF.",
         label: "Crear mi CV para minería",
       }}
       diagnosticCta={{
@@ -96,7 +96,7 @@ export default function CvParaMineriaPage() {
       ]}
       sections={[
         {
-          title: "Modelo de currículum vitae para minera: ejemplo completo",
+          title: "Modelo de currículum vitae para minera: ayudante de mina",
           paragraphs: [
             "Ejemplo ficticio de un ayudante con experiencia industrial que busca ingresar a minería. Reemplaza los campos entre corchetes y conserva solo las tareas y capacitaciones que puedas acreditar.",
             "[Nombre y apellido] · Ayudante operativo para minería · [Ciudad, provincia] · [Teléfono] · [Correo electrónico].",
@@ -108,26 +108,38 @@ export default function CvParaMineriaPage() {
           ],
         },
         {
-          title: "CV para ayudante de mina sin experiencia minera: ejemplo",
+          title: "Ejemplos de CV para planta minera, mantenimiento y campamento",
           paragraphs: [
-            "Si buscas tu primera oportunidad en una mina, presenta el puesto como objetivo y tu experiencia anterior como lo que realmente fue. Una tarea de taller, depósito o construcción puede ser relevante sin describirla como trabajo minero.",
-            "Perfil profesional: Ayudante operativo con experiencia en preparación de herramientas y traslado de materiales en [taller, depósito u obra]. Conozco procedimientos de orden y uso de EPP en ese entorno; busco aplicar esa base en un puesto inicial de apoyo en minería.",
-            "Experiencia: Ayudante de [sector real] · [Empresa] · [Fechas]. Preparé materiales según indicaciones, mantuve despejada el área de trabajo y comuniqué faltantes al encargado. Añade maquinaria, licencias, cursos y disponibilidad para turnos solo si corresponden a tu caso.",
-            "Para un puesto de operario de planta minera, cambia el foco hacia controles de proceso, registros, equipos y seguridad que conozcas. No presentes una tarea de asistencia como operación autónoma de maquinaria.",
+            "Elige el puesto que te interesa y adapta estas tres partes del modelo. Conserva solo las tareas que hayas realizado.",
           ],
+          content: (
+            <CvRoleExamples examples={[
+              {
+                role: "Operario de planta minera",
+                profile: "Operario de planta con experiencia en registro de producción y entrega de turno. Acostumbrado a trabajar con partes diarios y comunicar desvíos al supervisor.",
+                experience: "Registré las cantidades procesadas por turno, anoté las paradas de línea y entregué al relevo el detalle de novedades pendientes.",
+                skills: "Lectura de partes de producción, carga de datos en planillas y comunicación entre turnos.",
+              },
+              {
+                role: "Ayudante de mantenimiento",
+                profile: "Ayudante de taller con experiencia en preparación de repuestos y apoyo a técnicos de mantenimiento mecánico. Busco incorporarme al equipo de una minera.",
+                experience: "Reuní los repuestos según la orden de trabajo, anoté los materiales entregados a cada técnico y comuniqué faltantes al encargado de almacén.",
+                skills: "Identificación de repuestos, lectura de órdenes de trabajo y control de herramientas.",
+              },
+              {
+                role: "Personal de limpieza en campamento minero",
+                profile: "Auxiliar de limpieza con experiencia en alojamiento de personal por turnos. Disponibilidad para viajar desde [ciudad] y trabajar con el régimen [días de trabajo y descanso].",
+                experience: "Preparé habitaciones para el cambio de turno, repuse ropa de cama y registré en la planilla de entrega las habitaciones listas y los pedidos de mantenimiento.",
+                skills: "Organización de habitaciones, control de insumos y registro de novedades.",
+              },
+            ]} />
+          ),
         },
         {
           title: "Qué destacar en un CV para minería",
           paragraphs: [
             "Suele sumar experiencia en seguridad, uso de EPP, cumplimiento de procedimientos, trabajo por turnos, mantenimiento, carga y descarga, operación de equipos, control de calidad, limpieza industrial, depósito o logística.",
             "También conviene mencionar disponibilidad para viajar, campamento, roster, turnos rotativos, altura geográfica, licencias de conducir, cursos técnicos y cualquier capacitación vinculada a seguridad laboral.",
-          ],
-        },
-        {
-          title: "Perfil profesional para minera",
-          paragraphs: [
-            "Una base posible es: 'Perfil operativo orientado a minería e industria, con experiencia en tareas de terreno, cumplimiento de normas de seguridad, trabajo por turnos y apoyo a procesos de mantenimiento, logística u operación'.",
-            "Lo importante es adaptar el texto al puesto real. No es lo mismo postularse como operario, ayudante, chofer, técnico, mecánico, electricista o personal de campamento.",
           ],
         },
         {
@@ -138,24 +150,10 @@ export default function CvParaMineriaPage() {
           ],
         },
         {
-          title: "Ejemplos de experiencia para CV minero",
+          title: "Perfil de ayudante de mina sin experiencia minera",
           paragraphs: [
-            "Para un perfil operativo, puedes escribir: 'Realicé tareas de apoyo en operaciones, orden de área, uso de EPP, cumplimiento de procedimientos y colaboración con equipos de mantenimiento o logística en entornos industriales'.",
-            "Para mantenimiento o servicios, una frase útil sería: 'Colaboré en inspecciones, limpieza técnica, traslado de materiales, asistencia a técnicos y registro de novedades, respetando normas de seguridad y trabajo por turnos'.",
-          ],
-        },
-        {
-          title: "CV para minería sin experiencia",
-          paragraphs: [
-            "Si estás buscando entrar al sector, puedes destacar disponibilidad horaria, responsabilidad, condición física, estudios técnicos, cursos de seguridad e higiene, manejo de herramientas, licencia de conducir o experiencia en industria, depósito, construcción, transporte o mantenimiento.",
-            "Para puestos iniciales, ayuda mostrar que entiendes la importancia de seguir procedimientos, usar EPP y trabajar con orden en entornos exigentes.",
-          ],
-        },
-        {
-          title: "Cómo adaptar el modelo a planta, mantenimiento o campamento",
-          paragraphs: [
-            "Para planta, desarrolla las tareas de operación, controles y registros que conoces. Para mantenimiento, especifica la especialidad, las herramientas y si hacías inspecciones, reparaciones o asistencia a técnicos.",
-            "Para servicios de campamento, prioriza tu experiencia real en limpieza, cocina, depósito o atención. Cambia el puesto objetivo y el perfil para esa vacante: un mismo currículum no tiene que presentarte como candidato a todas las áreas.",
+            "Si vienes de un depósito, puedes escribir «Busco mi primer puesto de ayudante de mina. En un depósito industrial preparé pedidos de materiales, revisé cantidades contra remitos y registré las entregas al equipo de mantenimiento».",
+            "Si buscas tu primer empleo, identifica la práctica como parte de tus estudios. Por ejemplo, «Egresado de [especialidad]. En el taller de [institución] preparé herramientas para las prácticas y llevé el registro de préstamos y devoluciones del curso».",
           ],
         },
         {

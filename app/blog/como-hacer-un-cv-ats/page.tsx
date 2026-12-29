@@ -126,6 +126,11 @@ export default function ComoHacerUnCvAtsPage() {
       ]}
       relatedLinks={[
         {
+          href: "/comparar/cv-ats-vs-cv-convencional",
+          title: "CV ATS vs. convencional",
+          description: "Compará el mismo CV en una y dos columnas y elegí el formato según la oferta.",
+        },
+        {
           href: "/curriculum-ats",
           title: "Currículum ATS: Guía completa",
           description:

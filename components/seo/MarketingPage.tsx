@@ -33,6 +33,7 @@ type Step = {
 type Section = {
   title: string;
   paragraphs: string[];
+  content?: ReactNode;
   link?: { href: string; label: string };
 };
 
@@ -119,6 +120,7 @@ function GuideSection({
                 {paragraph}
               </p>
             ))}
+            {section.content}
             {section.link && (
               <Link href={section.link.href} className="text-[#C4B5FD] underline underline-offset-4 hover:text-white">
                 {section.link.label}

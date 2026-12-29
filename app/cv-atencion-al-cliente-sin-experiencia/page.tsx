@@ -1,10 +1,11 @@
 import { MarketingPage } from "@/components/seo/MarketingPage";
 import { buildMetadata } from "@/lib/seo";
+import { CopyCvExample } from "./CopyCvExample";
 
 export const metadata = buildMetadata({
-  title: "CV para atención al cliente sin experiencia: ejemplo",
+  title: "CV para atención al cliente sin experiencia: ejemplo y perfil",
   description:
-    "Consulta un CV completo para tu primer empleo y dos perfiles para mostrador y chat. Aprende a explicar ventas informales o voluntariado y crea tu propia versión.",
+    "Copia un ejemplo de CV para atención al cliente sin experiencia. Elige mostrador o chat y adapta el perfil, las habilidades y las actividades a tu primer empleo.",
   path: "/cv-atencion-al-cliente-sin-experiencia",
   keywords: [
     "cv atención al cliente sin experiencia",
@@ -22,14 +23,66 @@ export const metadata = buildMetadata({
     "Aprendé a presentar ventas informales, ayuda familiar o atención por redes y convertí esa experiencia en un CV claro.",
 });
 
+const examples = [
+  {
+    channel: "mostrador",
+    profile: "Busco mi primer empleo en atención al público. En las jornadas de orientación de mi escuela recibí a las familias y las ayudé a encontrar el aula y el horario de cada actividad.",
+    activity: "Voluntariado en jornadas escolares · [Escuela] · [Mes y año]",
+    tasks: "Respondí preguntas sobre inscripciones, registré las consultas pendientes en una planilla y las derivé a secretaría.",
+    skills: "Atención presencial, escucha activa y registro de consultas en planillas.",
+  },
+  {
+    channel: "chat",
+    profile: "Busco mi primer empleo en atención por chat. Colaboré en un emprendimiento familiar respondiendo mensajes sobre productos, precios y entregas.",
+    activity: "Apoyo en ventas familiares · [Emprendimiento] · [Fechas]",
+    tasks: "Consulté el stock antes de confirmar pedidos por WhatsApp. Anoté los datos de cada compra y avisé al cliente cuando su pedido estuvo listo para retirar.",
+    skills: "Redacción clara, WhatsApp, consulta de stock y seguimiento de pedidos.",
+  },
+];
+
+function CustomerServiceExamples() {
+  return examples.map(({ channel, profile, activity, tasks, skills }, index) => {
+    const role = channel === "chat" ? "atención al cliente por chat" : "atención al cliente en mostrador";
+    const sections = [
+      [`[Nombre y apellido] · ${role}`, "[Ciudad] · [Teléfono] · [Correo electrónico]"],
+      ["Perfil profesional", profile],
+      ["Actividades", `${activity}\n${tasks}`],
+      ["Formación", "[Estudios] · [Institución] · [Año o estado actual]"],
+      ["Habilidades", skills],
+      ["Disponibilidad", "[Días y horarios]"],
+    ];
+    const text = sections.map((section) => section.join("\n")).join("\n\n");
+
+    return (
+      <details key={channel} open={index === 0} className="rounded-2xl border border-white/12 bg-white/[0.02] px-5">
+        <summary className="cursor-pointer py-4 font-semibold text-[#F4F4F5] marker:text-[#C4B5FD]">
+          CV para {role}
+        </summary>
+        <div className="border-t border-white/10 py-5">
+          <div className="space-y-4 text-base leading-7 text-white/75 select-text">
+            {sections.map(([heading, body]) => (
+              <p key={heading} className="whitespace-pre-line">
+                <strong className="block font-semibold text-white/95">{heading}</strong>
+                {body}
+              </p>
+            ))}
+          </div>
+          <CopyCvExample channel={channel} text={text} />
+        </div>
+      </details>
+    );
+  });
+}
+
 export default function CvAtencionClienteSinExperienciaPage() {
   return (
     <MarketingPage
       prioritizeExample
+      exampleLinkLabel="Ver modelos para copiar"
       path="/cv-atencion-al-cliente-sin-experiencia"
       eyebrow="CV sin experiencia"
-      title="CV atención al cliente sin experiencia: ejemplo, perfil y habilidades"
-      description="Usa el modelo completo o adapta uno de los perfiles para mostrador y chat. Puedes incluir consultas que resolviste en un emprendimiento familiar o durante un voluntariado."
+      title="CV para atención al cliente sin experiencia: ejemplo, perfil y habilidades"
+      description="Elige un modelo de mostrador o chat. Copia el texto y adapta el perfil con consultas que hayas resuelto en la escuela, en un voluntariado o en un negocio familiar."
       ctaLabel="Crear mi primer CV"
       intro={[
         "Para postularte a atención al cliente sin experiencia, el CV no tiene que inventar trabajo previo. Tiene que mostrar que sabes comunicarte, aprender procesos, tratar con personas y sostener una atención ordenada desde el primer día.",
@@ -42,9 +95,9 @@ export default function CvAtencionClienteSinExperienciaPage() {
         label: "Crear mi primer CV",
       }}
       exampleImage={{
-        src: "/cv-examples/cv-primer-empleo.png",
-        alt: "Referencia visual de un CV inicial con actividades escolares y comunitarias",
-        caption: "Referencia visual general de primer empleo. El modelo en texto de esta página está adaptado al puesto; identifica proyectos y voluntariado como actividades, sin presentarlos como empleos."
+        src: "/cv-examples/cv-atencion-mostrador.svg",
+        alt: "CV para atención al cliente sin experiencia con perfil de mostrador y voluntariado escolar",
+        caption: "Ejemplo ficticio de primer empleo en mostrador. El voluntariado figura como actividad escolar."
       }}
       benefits={[
         "Te ayuda a destacar habilidades útiles aunque no tengas empleo formal previo.",
@@ -70,16 +123,11 @@ export default function CvAtencionClienteSinExperienciaPage() {
       ]}
       sections={[
         {
-          title: "Ejemplo completo de CV: atención al cliente — perfil inicial",
+          title: "Ejemplos de CV sin experiencia para mostrador y chat",
           paragraphs: [
-            "Ejemplo ficticio para un primer empleo en mostrador. Si atendiste por chat, cambia la actividad por una consulta real que hayas resuelto por mensaje. Reemplaza los campos entre corchetes.",
-            "[Nombre y apellido] · Atención al cliente — perfil inicial · [Ciudad] · [Teléfono] · [Correo profesional].",
-            "Perfil: Estudiante de secundaria en busca de mi primer empleo en mostrador. En las jornadas de orientación de mi escuela recibí a las familias, expliqué los horarios y registré las consultas pendientes en una planilla.",
-            "Proyecto o actividad real: Voluntariado de orientación a participantes · [Institución, organización o contexto] · [Mes/año de inicio–mes/año de fin]. Recibí a participantes, expliqué horarios y ubicaciones, y derivé consultas al responsable de la actividad cuando no tenía la respuesta.",
-            "Formación: [Estudios realizados] · [Institución] · [Año de finalización o estado actual]. Cursos: [Curso relacionado, entidad y fecha; elimina este campo si no corresponde].",
-            "Habilidades: Escucha y explicación de indicaciones; registro de consultas; [herramienta de mensajería utilizada].",
-            "Disponibilidad: [Días y horarios reales]. Revisa el contacto y elimina todos los campos pendientes antes de enviar el documento."
-          ]
+            "Elige el canal de la oferta y copia el modelo. Reemplaza los campos entre corchetes y conserva solo las tareas y herramientas que hayas usado.",
+          ],
+          content: <CustomerServiceExamples />,
         },
         {
           title: "Qué poner en un CV de atención al cliente sin experiencia",
@@ -106,7 +154,7 @@ export default function CvAtencionClienteSinExperienciaPage() {
           title: "Cómo hacer que el CV no se vea vacío",
           paragraphs: [
             "Si no tienes empleo formal previo, usa secciones cortas pero concretas: perfil, estudios, cursos, actividades, herramientas, idiomas y disponibilidad. Lo que importa es que el documento explique por qué puedes aprender el puesto.",
-            "También conviene enlazar este perfil con roles cercanos como call center, recepción o primer empleo, para que el CV pueda adaptarse según la vacante.",
+            "Si nunca atendiste a clientes, piensa en una ocasión en la que ayudaste a alguien. Por ejemplo, en lugar de escribir «soy responsable», cuenta cómo registraste las preguntas de los asistentes a una feria y a quién se las entregaste.",
           ],
         },
       ]}
@@ -117,14 +165,14 @@ export default function CvAtencionClienteSinExperienciaPage() {
             "Sí. Muchos puestos iniciales valoran trato cordial, comunicación, disponibilidad y ganas de aprender procesos.",
         },
         {
-          question: "¿Qué pongo en experiencia si nunca trabaje?",
+          question: "¿Qué pongo en experiencia si nunca trabajé?",
           answer:
             "Puedes usar proyectos, voluntariado, ventas informales, ayuda familiar, actividades académicas o una sección de cursos y habilidades relevantes.",
         },
         {
           question: "¿Conviene decir que no tengo experiencia?",
           answer:
-            "No hace falta remarcarlo demasiado. Es mejor enfocar el CV en lo que si puedes aportar y en tu disponibilidad para aprender.",
+            "Puedes indicar que buscas tu primer empleo. Dedica el resto del perfil a una tarea concreta y a tu disponibilidad.",
         },
         {
           question: "¿Qué habilidades poner en un CV de atención al cliente sin experiencia?",

@@ -9,7 +9,9 @@ import AtsComparison from "../app/comparar/cv-ats-vs-cv-convencional/page";
 import OperatorPage from "../app/cv-para-operario/page";
 import CashierPage from "../app/cv-para-cajero/page";
 import AdminPage from "../app/cv-para-administrativo/page";
+import FirstAdminPage from "../app/cv-para-administrativo-sin-experiencia/page";
 import SecurityPage from "../app/cv-para-seguridad/page";
+import FirstSecurityPage from "../app/cv-para-seguridad-sin-experiencia/page";
 import CustomerServicePage from "../app/cv-para-atencion-al-cliente/page";
 import FirstCustomerServicePage from "../app/cv-atencion-al-cliente-sin-experiencia/page";
 import FirstCvPage from "../app/curriculum-sin-experiencia/page";
@@ -20,7 +22,7 @@ import { resolve } from "node:path";
 vi.mock("@/components/CommercialOffer", () => ({ CommercialOffer: () => null }));
 vi.mock("@/components/seo/LandingOffer", () => ({ LandingOffer: () => null }));
 
-const pages = [MiningPage, OperatorPage, CashierPage, AdminPage, FirstCustomerServicePage, FirstCvPage, ReceptionPage, FirstReceptionPage, AtsComparison];
+const pages = [MiningPage, OperatorPage, CashierPage, AdminPage, FirstAdminPage, FirstSecurityPage, FirstCustomerServicePage, FirstCvPage, ReceptionPage, FirstReceptionPage, AtsComparison];
 
 describe("segunda intervención editorial", () => {
   it.each([SecurityPage, CustomerServicePage])("mantiene enlaces, CTA y texto accesible sin JavaScript: %s", (Page) => {
@@ -58,6 +60,32 @@ function render(page: ReturnType<typeof MiningPage>, prioritizeExample: boolean)
 }
 
 describe("professional SEO examples", () => {
+  it.each([MiningPage, OperatorPage])("muestra los tres perfiles por función sin JavaScript: %s", (Page) => {
+    const root = render(Page(), true);
+    const examples = root.querySelectorAll('article [aria-label="Ejemplos por puesto"] details');
+    expect(examples).toHaveLength(3);
+    for (const example of examples) {
+      expect(example.querySelector("summary")?.textContent).toBeTruthy();
+      expect(Array.from(example.querySelectorAll("strong"), el => el.textContent))
+        .toEqual(["Perfil profesional", "Experiencia", "Habilidades"]);
+    }
+  });
+  it.each([
+    [FirstAdminPage, "Administrativo/a"],
+    [FirstSecurityPage, "Personal de seguridad"],
+  ] as const)("conserva el puesto y la intención de primer empleo en %s", (Page, role) => {
+    const element = Page();
+    const root = render(element, true);
+    const links = root.querySelectorAll<HTMLAnchorElement>('a[href^="/crear?"]');
+    expect(links.length).toBeGreaterThanOrEqual(2);
+    for (const link of links) {
+      const params = new URL(link.getAttribute("href")!, "https://vitaespark.com").searchParams;
+      expect(params.get("intent")).toBe("first-job");
+      expect(params.get("role")).toBe(role);
+      expect(params.get("landing_path")).toBe(element.props.path);
+    }
+    expect(existsSync(resolve("public", element.props.exampleImage.src.slice(1)))).toBe(true);
+  });
   it("links the public mining example separately from the personalized CV", () => {
     const root = render(MiningPage(), true);
     const sample = root.querySelector<HTMLAnchorElement>("a[download]");

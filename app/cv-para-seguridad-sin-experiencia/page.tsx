@@ -2,16 +2,15 @@ import { MarketingPage } from "@/components/seo/MarketingPage";
 import { buildMetadata } from "@/lib/seo";
 
 export const metadata = buildMetadata({
-  title: "Hoja de vida de vigilante sin experiencia: ejemplo de CV",
+  title: "CV de vigilante de seguridad sin experiencia: ejemplo de hoja de vida",
   description:
-    "Adapta un ejemplo de hoja de vida de vigilante sin experiencia. Mira cómo escribir tu perfil laboral y presentar voluntariado, cursos y disponibilidad.",
+    "Armá tu hoja de vida de vigilante sin experiencia con un ejemplo completo de CV, dos perfiles laborales y una guía para indicar cursos y turnos disponibles.",
   path: "/cv-para-seguridad-sin-experiencia",
   keywords: [
     "cv para seguridad sin experiencia",
-    "currículum seguridad sin experiencia",
-    "cv seguridad sin experiencia",
-    "perfil seguridad sin experiencia",
-    "ejemplo cv seguridad sin experiencia",
+    "hoja de vida de vigilante sin experiencia",
+    "currículum de guardia de seguridad sin experiencia",
+    "perfil laboral de vigilante sin experiencia",
   ],
 });
 
@@ -19,29 +18,30 @@ export default function CvParaSeguridadSinExperienciaPage() {
   return (
     <MarketingPage
       prioritizeExample
+      exampleLinkLabel="Ver hoja de vida completa"
       ctaLabel="Crear mi CV de vigilante"
       path="/cv-para-seguridad-sin-experiencia"
       eyebrow="CV sin experiencia"
-      title="Hoja de vida de vigilante sin experiencia"
-      description="Usá el modelo para escribir tu perfil laboral y describir actividades en las que registraste asistentes, orientaste personas o comunicaste novedades."
+      title="CV de vigilante de seguridad sin experiencia"
+      description="Adaptá este ejemplo de hoja de vida para tu primer puesto de vigilancia. Elegí un perfil según tu formación o voluntariado y detallá los turnos que podés cubrir."
       conversionCta={{
-        title: "Armá tu hoja de vida para un primer puesto de vigilancia",
-        description: "Empezá con una actividad real. Sumá tu formación y los turnos que podés cubrir, y revisá cómo queda tu CV.",
+        title: "Creá tu propia hoja de vida de vigilante",
+        description: "Empezá por tu formación, agregá una actividad que demuestre atención al detalle y revisá la vista previa de tu CV.",
         label: "Crear mi CV de vigilante",
       }}
       intro={[
-        "El trabajo en seguridad privada requiere atención, responsabilidad, capacidad de reacción y trato profesional. Aunque no tengas experiencia formal, podés demostrar estas habilidades a través de estudios, cursos de seguridad, actividad física o cualquier contexto donde hayas mantenido el orden o la calma bajo presión.",
-        "VitaeSpark te ayuda a crear un CV de seguridad profesional que destaque tu potencial y tu compromiso con la protección de bienes y personas.",
+        "Si el aviso busca un guardia de seguridad o un vigilador, usá ese nombre en el objetivo de tu currículum. En el perfil, contá qué información revisaste y cómo avisaste cuando encontraste un problema.",
+        "Si tu práctica fue en una escuela o un evento, indicá el contexto. Registrar asistentes en un voluntariado sirve para mostrar atención al detalle sin atribuirte un empleo en seguridad privada.",
       ]}
       exampleImage={{
-        src: "/cv-examples/cv-primer-empleo.png",
-        alt: "Referencia visual de un CV inicial con actividades escolares y comunitarias",
-        caption: "Referencia visual general de primer empleo. El modelo en texto de esta página está adaptado al puesto; identifica proyectos y voluntariado como actividades, sin presentarlos como empleos."
+        src: "/cv-examples/cv-vigilante-sin-experiencia.svg",
+        alt: "Hoja de vida de vigilante sin experiencia con voluntariado en eventos y disponibilidad por turnos",
+        caption: "Ejemplo ficticio para un primer puesto de seguridad. El registro de asistentes figura como voluntariado.",
       }}
       benefits={[
-        "Enfoca vigilancia, responsabilidad y capacidad de reacción.",
-        "Sirve para empresas de seguridad, edificios, eventos y comercios.",
-        "Estructura profesional con formato optimizado para ATS.",
+        "Un modelo completo de hoja de vida para adaptar.",
+        "Dos perfiles laborales según tu formación o voluntariado.",
+        "Ejemplos para detallar tareas, cursos y horarios.",
       ]}
       steps={[
         {
@@ -62,23 +62,23 @@ export default function CvParaSeguridadSinExperienciaPage() {
       ]}
       sections={[
         {
-          title: "Ejemplo completo de hoja de vida para vigilante sin experiencia",
+          title: "Ejemplo de hoja de vida de vigilante sin experiencia",
           paragraphs: [
-            "Modelo ficticio para adaptar. Reemplaza los campos entre corchetes y conserva solo actividades, formación y habilidades reales. Elimina cualquier sección que no corresponda.",
-            "[Nombre y apellido] · Objetivo: primer puesto de vigilante · [Ciudad] · [Teléfono] · [Correo profesional].",
-            "Perfil: [Estudiante o egresado] interesado en una posición inicial de seguridad. En [actividad real] colaboré con orientación de personas, registro de asistentes y comunicación de incidencias al organizador.",
-            "Proyecto o actividad real: Voluntariado de apoyo en eventos · [Institución, organización o contexto] · [Mes/año de inicio–mes/año de fin]. Orienté participantes, consulté la lista de asistentes y avisé al responsable cuando surgieron dudas. Esta actividad fue de apoyo y no debe presentarse como experiencia profesional de vigilancia.",
-            "Formación: [Estudios realizados] · [Institución] · [Año de finalización o estado actual]. Cursos: [Curso relacionado, entidad y fecha; elimina este campo si no corresponde].",
-            "Habilidades: Observación y comunicación de novedades; registro de asistentes; seguimiento de indicaciones. Incluye primeros auxilios solo si cuentas con formación real.",
-            "Cursos y habilitaciones: [Nombre, entidad, fecha y vigencia, únicamente si los tienes]. Verifica los requisitos locales y del aviso antes de postularte; el modelo no acredita autorización para ejercer.",
-            "Disponibilidad: [Días y horarios reales]. Revisa el contacto y elimina todos los campos pendientes antes de enviar el documento."
+            "Reemplazá los datos entre corchetes y adaptá las tareas a lo que hiciste. Si no tenés cursos o habilitaciones, omití esas líneas.",
+            "[Nombre y apellido] · Vigilante de seguridad · [Ciudad] · [Teléfono] · [Correo]",
+            "Perfil laboral: Busco mi primer puesto de vigilancia. En eventos comunitarios colaboré con el registro de asistentes, la orientación del público y la comunicación de novedades.",
+            "Voluntariado en eventos · [Organización] · [Fechas]. Revisé la lista de inscriptos, indiqué a cada persona su sala y avisé al coordinador cuando un nombre no figuraba en el registro.",
+            "Formación: [Estudios] · [Institución] · [Año o estado actual].",
+            "Cursos: [Nombre del curso completado, entidad y fecha]. Habilitación: [Credencial vigente, entidad emisora y vencimiento].",
+            "Habilidades: Registro de asistentes, seguimiento de indicaciones y comunicación de novedades.",
+            "Disponibilidad: [Días y turnos que podés cubrir].",
           ]
         },
         {
           title: "Qué poner en un CV de seguridad sin experiencia",
           paragraphs: [
-            "Podés incluir cursos de seguridad privada si los tenés, cursos de primeros auxilios, manejo de herramientas de comunicación (radio), educación física o entrenamiento deportivo, y cualquier actividad que muestre atención y responsabilidad.",
-            "Si participaste en actividades que involucraron vigilancia, organización de personas, manejo de conflictos o mantenimiento del orden, presentalos como habilidades relevantes.",
+            "Si completaste un curso de vigilancia o primeros auxilios, anotá el nombre tal como figura en el certificado, quién lo dictó y cuándo lo terminaste. Indicá por separado las habilitaciones vigentes que tengas.",
+            "Para un aviso con turnos rotativos, especificá los horarios que realmente podés cubrir. Por ejemplo, «lunes a viernes de 14 a 22 y sábados de 6 a 14».",
           ],
         },
         {
@@ -91,8 +91,8 @@ export default function CvParaSeguridadSinExperienciaPage() {
         {
           title: "Habilidades clave para personal de seguridad sin experiencia",
           paragraphs: [
-            "Atención y observación, Responsabilidad, Comunicación clara, Capacidad de reacción, Trabajo en equipo, Primeros auxilios básicos, Manejo de radio y comunicación, Condición física adecuada.",
-            "Cursos de seguridad privada, manejo defensivo, primeros auxilios y comunicación en crisis son muy valorados incluso sin experiencia formal.",
+            "Para demostrar capacidad de observación, describí qué revisaste. Por ejemplo, «Detecté inscripciones duplicadas al comparar la planilla con la lista de asistentes».",
+            "Para mostrar cómo comunicás novedades, indicá a quién avisaste y por qué medio. Mencioná el uso de radio solo si lo practicaste.",
           ],
         },
       ]}
@@ -100,17 +100,17 @@ export default function CvParaSeguridadSinExperienciaPage() {
         {
           question: "¿Puedo trabajar en seguridad sin experiencia?",
           answer:
-            "Sí. Muchas empresas de seguridad contratan perfiles iniciales con buena presencia, cursos básicos y disposición para aprender protocolos.",
+            "Buscá avisos que admitan postulantes sin experiencia y revisá qué formación, habilitaciones y turnos piden antes de postularte.",
         },
         {
           question: "¿Necesito cursos de seguridad para empezar?",
           answer:
-            "Los requisitos dependen de la función y la jurisdicción. Consulta el aviso y la autoridad local correspondiente; incluye únicamente cursos completados y habilitaciones vigentes, sin presentar un curso como autorización para ejercer.",
+            "Revisá el aviso y consultá a la autoridad local correspondiente. Distinguí en tu CV los cursos completados de las habilitaciones vigentes.",
         },
         {
           question: "¿Qué importa más en un CV de seguridad?",
           answer:
-            "La presencia personal, la responsabilidad, la capacidad de observación y la calma bajo presión. Estas cualidades se pueden demostrar mediante experiencias previas, actividad física o cursos.",
+            "Destacá el puesto al que apuntás, tu formación y los turnos que podés cubrir. Sumá una actividad concreta en la que hayas seguido indicaciones o comunicado una novedad.",
         },
       ]}
       relatedLinks={[
