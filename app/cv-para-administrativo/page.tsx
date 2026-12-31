@@ -67,6 +67,7 @@ export default function CvParaAdministrativoPage() {
       sections={[
         {
           title: "Ejemplo completo de currículum de auxiliar administrativo",
+          exampleRole: "Auxiliar administrativo/a",
           paragraphs: [
             "Modelo ficticio de una auxiliar administrativa con experiencia de oficina. Sustituye los campos entre corchetes y adapta cada responsabilidad a tu recorrido.",
             "[Nombre y apellido] · Auxiliar administrativa · [Ciudad] · [Teléfono] · [Correo electrónico].",

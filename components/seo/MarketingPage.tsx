@@ -11,6 +11,7 @@ import {
 import { Breadcrumbs } from "./Breadcrumbs";
 import { LandingCvDiagnosticCta } from "./LandingCvDiagnosticCta";
 import { TrackedCtaLink } from "./TrackedCtaLink";
+import { PersonalizeExample } from "./PersonalizeExample";
 import { getBaseUrl } from "@/lib/seo";
 import { getJobCreateHref } from "@/lib/job-landing";
 
@@ -32,6 +33,8 @@ type Step = {
 
 type Section = {
   title: string;
+  exampleRole?: string;
+  firstJob?: boolean;
   paragraphs: string[];
   content?: ReactNode;
   link?: { href: string; label: string };
@@ -93,10 +96,12 @@ function slugify(text: string) {
 }
 
 function GuideSection({
+  path,
   section,
   index,
   anchorOffset = false,
 }: {
+  path: string;
   section: Section;
   index: number;
   anchorOffset?: boolean;
@@ -121,6 +126,9 @@ function GuideSection({
               </p>
             ))}
             {section.content}
+            {section.exampleRole && (
+              <PersonalizeExample path={path} role={section.exampleRole} firstJob={section.firstJob} variant={String(index + 1)} />
+            )}
             {section.link && (
               <Link href={section.link.href} className="text-[#C4B5FD] underline underline-offset-4 hover:text-white">
                 {section.link.label}
@@ -315,7 +323,7 @@ export function MarketingPage({
         className="mx-auto grid max-w-6xl scroll-mt-20 gap-12 px-4 py-14 sm:px-6 lg:grid-cols-[minmax(0,1fr)_280px] lg:px-8 lg:py-20"
       >
         <article className="min-w-0 max-w-[760px]">
-          {leadingExample ? <GuideSection section={leadingExample} index={0} anchorOffset /> : null}
+          {leadingExample ? <GuideSection path={path} section={leadingExample} index={0} anchorOffset /> : null}
           <header className={leadingExample ? "border-b border-white/9 py-10" : "border-b border-white/9 pb-10"}>
             <div className="mb-5 flex items-center gap-2 text-sm font-medium text-[#C4B5FD]">
               <BookOpenCheck className="size-4" />
@@ -358,6 +366,7 @@ export function MarketingPage({
           <div>
             {remainingSections.map((section, index) => (
               <GuideSection
+                path={path}
                 key={section.title}
                 section={section}
                 index={index + (leadingExample ? 1 : 0)}

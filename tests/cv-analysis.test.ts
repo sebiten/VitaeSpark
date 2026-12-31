@@ -1,5 +1,6 @@
 import { beforeEach, describe, expect, it } from "vitest";
-import { analyzeCv, cvTextError, MAX_CV_LENGTH } from "@/lib/cv-analysis";
+import { analyzeCv, compareDraft, comparePreview, cvTextError, MAX_CV_LENGTH } from "@/lib/cv-analysis";
+import { previewCv, previewDraft } from "./fixtures/preview-cv";
 import { prepareAnalyzerDraft } from "@/lib/cv-analysis-draft";
 import { CREATE_DRAFT_KEY, parseStoredCreateDraft } from "@/lib/create-flow-state";
 import { SKILLS_TOOL_TRANSFER_KEY } from "@/lib/skills-tool";
@@ -49,6 +50,21 @@ describe("análisis local", () => {
 describe("transferencia voluntaria al creador", () => {
   beforeEach(() => sessionStorage.clear());
   const { sections } = analyzeCv(sample, "", "");
+  it("restaura el aviso en el borrador y recalcula los términos tras editar", () => {
+    const vacancy = "Excel, SAP, agenda, inglés";
+    expect(prepareAnalyzerDraft(sessionStorage, "Recepción", sections, vacancy)).toBe(true);
+    const draft = parseStoredCreateDraft(sessionStorage.getItem(CREATE_DRAFT_KEY))!;
+    expect(draft.data.vacancy).toBe(vacancy);
+    expect(compareDraft(draft.data)).toEqual({matched: ["excel", "agenda", "ingles"], missing: ["sap"]});
+    expect(comparePreview(previewCv, vacancy).matched).toEqual(["excel"]);
+    expect(comparePreview({...previewCv, habilidades: ["SAP"]}, vacancy).matched).toEqual(["sap"]);
+  });
+  it("omite contacto, puesto deseado, enlaces y experiencia desactivada", () => {
+    expect(compareDraft({
+      ...previewDraft.data, puesto: "Analista", contacto: "ventas", experiencia: "Python", experienceMode: "no-experience",
+      habilidades: "Excel, C++, SQL, https://example.com/marketing", vacancy: "Analista ventas python marketing Excel C++ SQL Excel",
+    })).toEqual({ matched: ["excel", "c++", "sql"], missing: ["analista", "ventas", "python", "marketing"] });
+  });
   it("solo copia secciones previstas y conserva la plantilla recomendada", () => {
     expect(prepareAnalyzerDraft(sessionStorage, "Minería", sections)).toBe(true);
     const raw = sessionStorage.getItem(CREATE_DRAFT_KEY);

@@ -56,6 +56,7 @@ export default function CvParaMedicosPage() {
       sections={[
         {
           title: "Ejemplo completo de CV: médico/a — [especialidad acreditada, si corresponde]",
+          exampleRole: "Médico/a",
           paragraphs: [
             "Modelo ficticio para adaptar. Reemplaza los campos entre corchetes y conserva solo actividades, formación y habilidades reales. Elimina cualquier sección que no corresponda.",
             "[Nombre y apellido] · Médico/a — [especialidad acreditada, si corresponde] · [Ciudad] · [Teléfono] · [Correo profesional].",

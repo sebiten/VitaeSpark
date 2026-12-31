@@ -63,6 +63,7 @@ export default function CvParaRecepcionistaSinExperienciaPage() {
       sections={[
         {
           title: "Ejemplo completo de CV: recepcionista — perfil inicial",
+          exampleRole: "Recepcionista",
           paragraphs: [
             "Modelo ficticio para adaptar. Reemplaza los campos entre corchetes y conserva solo actividades, formación y habilidades reales. Elimina cualquier sección que no corresponda.",
             "[Nombre y apellido] · Recepcionista — perfil inicial · [Ciudad] · [Teléfono] · [Correo profesional].",

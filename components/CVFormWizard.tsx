@@ -1,86 +1,49 @@
 "use client";
 
 import type { ChangeEvent, ReactNode } from "react";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { track } from "@vercel/analytics";
 import type { LucideIcon } from "lucide-react";
 import {
-  AlertCircle,
-  ArrowLeft,
-  BookOpen,
-  Briefcase,
-  ChevronRight,
-  FileText,
-  GraduationCap,
-  Hammer,
-  Languages,
-  Loader2,
-  Mail,
-  MoreHorizontal,
-  Palette,
-  Sparkles,
-  Trash2,
-  Upload,
-  User,
-  Wand2,
+  AlertCircle, ArrowLeft, Check, ChevronRight, FileText, Loader2,
+  MoreHorizontal, Palette, Plus, Sparkles, Trash2, Upload,
 } from "lucide-react";
-import { AnimatePresence, motion } from "motion/react";
-import type { Path, UseFormReturn } from "react-hook-form";
+import type { UseFormReturn } from "react-hook-form";
 import { Button } from "@/components/ui/button";
 import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuItem,
-  DropdownMenuTrigger,
+  DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { Label } from "@/components/ui/label";
-import { Progress } from "@/components/ui/progress";
 import { getLandingAttribution } from "@/lib/analytics-attribution";
 import { recordAnalyticsEvent } from "@/lib/analytics-events";
 import type { AppLanguage } from "@/lib/i18n";
 import type { DatosCVFormulario } from "@/lib/types/cv";
 import { cn } from "@/lib/utils";
 import { getCvFormContext } from "@/lib/cv-form-context";
+import { compareDraft, MAX_VACANCY_LENGTH } from "@/lib/cv-analysis";
+import { generationLabels } from "@/lib/vacancy-conversions";
 import { templateAllowsPhoto } from "@/lib/cv-templates";
 
 type FormCopy = {
-  badge: string;
-  title: string;
-  description: string;
-  currentTemplate: string;
-  changeTemplate: string;
-  clear: string;
-  basicTitle: string;
   basicDescription: string;
   fullName: string;
   fullNamePlaceholder: string;
   role: string;
-  rolePlaceholder: string;
   contact: string;
   contactPlaceholder: string;
   photo: string;
   uploadImage: string;
-  photoUnavailableTitle: string;
-  photoUnavailableText: string;
-  summaryTitle: string;
-  summaryDescription: string;
-  summaryPlaceholder: string;
   experienceTitle: string;
-  experienceDescription: string;
-  experiencePlaceholder: string;
   educationTitle: string;
-  educationDescription: string;
-  educationPlaceholder: string;
-  skillsTitle: string;
-  skillsDescription: string;
   skills: string;
-  skillsPlaceholder: string;
   languages: string;
   languagesPlaceholder: string;
   additional: string;
   additionalPlaceholder: string;
   generate: string;
   generating: string;
+  changeTemplate: string;
+  clear: string;
 };
 
 type Props = {
@@ -100,885 +63,391 @@ type Props = {
   onChangeTemplate: () => void;
 };
 
-type WizardStep = {
-  id: "basic" | "summary" | "experience" | "education" | "skills";
-  icon: LucideIcon;
-  title: string;
-  description: string;
-  example: string;
-  helperTitle: string;
-  helperText: string;
-  fields: Path<DatosCVFormulario>[];
-};
-
-const wizardChromeCopy = {
-  es: {
-    opened: "CV Wizard Opened",
-    stepViewed: "CV Wizard Step Viewed",
-    stepCompleted: "CV Wizard Step Completed",
-    abandoned: "CV Wizard Abandoned",
-    stepLabel: "Paso",
-    progressLabel: "Progreso",
-    back: "Volver",
-    continue: "Continuar",
-    options: "Opciones",
-    stepCount: (current: number, total: number) => `${current}/${total}`,
-    autosave: "Tu avance se guarda en esta pestaña.",
-    exampleLabel: "Ejemplo",
-    helpLabel: "Ayuda para esta sección",
-    changeTemplate: "Cambiar plantilla",
-    clear: "Limpiar",
-    changeTemplateConfirm:
-      "Vas a volver al selector de plantillas. Tus datos se mantienen en esta sesión. ¿Querés continuar?",
-    photoFormats: "JPG, PNG o WebP",
-    temporaryPhoto: "Se guarda al iniciar sesión",
-    finalHelperTitle: "Cerrá con datos concretos",
-    finalHelperText:
-      "No repitas habilidades en todos los campos. Dejá links, portfolio, disponibilidad o certificaciones solo en extras.",
-    continueTo: "Continuar a",
-    suggestedPreview: "Así puede verse",
-    optional: "Opcional",
-  },
-  en: {
-    opened: "CV Wizard Opened",
-    stepViewed: "CV Wizard Step Viewed",
-    stepCompleted: "CV Wizard Step Completed",
-    abandoned: "CV Wizard Abandoned",
-    stepLabel: "Step",
-    progressLabel: "Progress",
-    back: "Back",
-    continue: "Continue",
-    options: "Options",
-    stepCount: (current: number, total: number) => `${current}/${total}`,
-    autosave: "Your progress is saved in this tab.",
-    exampleLabel: "Example",
-    helpLabel: "Tip for this section",
-    changeTemplate: "Change template",
-    clear: "Clear",
-    changeTemplateConfirm:
-      "You will go back to the template selector. Your details stay in this session. Do you want to continue?",
-    photoFormats: "JPG, PNG or WebP",
-    temporaryPhoto: "Saved after you sign in",
-    finalHelperTitle: "Finish with specific details",
-    finalHelperText:
-      "Avoid repeating the same skills in every field. Use extras only for links, portfolio, availability or certifications.",
-    continueTo: "Continue to",
-    suggestedPreview: "Suggested preview",
-    optional: "Optional",
-  },
-} as const;
+const basicFields = ["puesto", "nombre", "contacto"] as const;
 
 export default function CVFormWizard({
-  copy,
-  language,
-  template,
-  templateName,
-  form,
-  fotoUrl,
-  isGenerating,
-  isSubmitting,
-  initialStepIndex = 0,
-  error,
-  onSubmit,
-  onImageUpload,
-  onClear,
-  onChangeTemplate,
+  copy, language, template, templateName, form, fotoUrl, isGenerating, isSubmitting,
+  initialStepIndex = 0, error, onSubmit, onImageUpload, onClear, onChangeTemplate,
 }: Props) {
-  const [stepIndex, setStepIndex] = useState(() =>
-    Math.min(Math.max(initialStepIndex, 0), 4),
-  );
-  const chrome = wizardChromeCopy[language];
-  const {
-    register,
-    formState: { errors },
-    trigger,
-    handleSubmit,
-    getValues,
-  } = form;
-
-  const noExperience = form.watch("experienceMode") === "no-experience";
-  const suggestions = getCvFormContext(form.watch("puesto"), language, noExperience).suggestions;
-  const steps = useMemo<WizardStep[]>(
-    () => [
-      {
-        id: "basic",
-        icon: User,
-        title: copy.basicTitle,
-        description: copy.basicDescription,
-        example: `${copy.fullNamePlaceholder}\n${copy.rolePlaceholder}\n${copy.contactPlaceholder}`,
-        helperTitle:
-          language === "en"
-            ? "Use real contact details"
-            : "Usá datos reales de contacto",
-        helperText:
-          language === "en"
-            ? "Add your city, email, phone number and a professional link if relevant."
-            : "Agregá ciudad, email, teléfono y un enlace profesional si corresponde.",
-        fields: ["puesto", "nombre", "contacto"],
-      },
-      {
-        id: "summary",
-        icon: BookOpen,
-        title: copy.summaryTitle,
-        description: copy.summaryDescription,
-        example: copy.summaryPlaceholder,
-        helperTitle:
-          language === "en" ? "Write it naturally first" : "Escribilo natural primero",
-        helperText:
-          language === "en"
-            ? "Say who you are, what you do and what kind of role you are aiming for. Clarity matters more than polish here."
-            : "Contá quién sos, qué hacés y hacia qué rol apuntás. Acá importa más la claridad que sonar perfecto.",
-        fields: ["sobreMi"],
-      },
-      {
-        id: "experience",
-        icon: Briefcase,
-        title: copy.experienceTitle,
-        description: copy.experienceDescription,
-        example: noExperience ? (language === "en" ? "Your resume will omit work experience. You can add real experience later." : "Tu CV no incluirá una sección de experiencia. Podés agregar antecedentes reales después.") : copy.experiencePlaceholder,
-        helperTitle:
-          language === "en"
-            ? "Think one role at a time"
-            : "Pensá una experiencia por bloque",
-        helperText:
-          noExperience ? (language === "en" ? "Use your real skills. You do not need to invent work or projects." : "Usá tus habilidades reales. No necesitás inventar trabajos ni proyectos.") : language === "en"
-            ? "Start with role, dates, company or project and location. Then explain what you actually did, without wording it like a formal resume yet."
-            : "Empezá con puesto, fechas, empresa o proyecto y lugar. Luego contá lo que hiciste sin preocuparte todavía por la redacción final.",
-        fields: ["experienceMode", "experiencia"],
-      },
-      {
-        id: "education",
-        icon: GraduationCap,
-        title: copy.educationTitle,
-        description: copy.educationDescription,
-        example: copy.educationPlaceholder,
-        helperTitle:
-          language === "en"
-            ? "Formal and self-taught both count"
-            : "Formal y autodidacta, ambos suman",
-        helperText:
-          language === "en"
-            ? "Include studies, courses or self-taught learning if they support the role you want. It helps give context to your profile."
-            : "Incluí estudios, cursos o aprendizaje autodidacta si aportan al rol que buscás. Si no corresponde, podés continuar sin completar este paso.",
-        fields: ["formacion"],
-      },
-      {
-        id: "skills",
-        icon: Hammer,
-        title: copy.skillsTitle,
-        description: copy.skillsDescription,
-        example: `${copy.skillsPlaceholder}\n\n${copy.languagesPlaceholder}\n\n${copy.additionalPlaceholder}`,
-        helperTitle: chrome.finalHelperTitle,
-        helperText: chrome.finalHelperText,
-        fields: ["habilidades", "idiomas"],
-      },
-    ],
-    [chrome.finalHelperText, chrome.finalHelperTitle, copy, language, noExperience],
+  const [step, setStep] = useState(initialStepIndex === 0 ? 0 : 1);
+  const heading = useRef<HTMLHeadingElement>(null);
+  const previous = useRef(step);
+  const en = language === "en";
+  const titles = en ? ["Role", "Background", "Your resume"] : ["Puesto", "Trayectoria", "Tu CV"];
+  const roles = en
+    ? ["Customer service", "Cashier", "Administrative assistant", "Sales", "Cleaning", "Receptionist"]
+    : ["Atención al cliente", "Cajero/a", "Administrativo/a", "Ventas", "Limpieza", "Repositor/a"];
+  const title = titles[step];
+  const stepId = step === 0 ? "basic" : "experience";
+  const busy = isGenerating || isSubmitting;
+  const { register, handleSubmit, formState: { errors } } = form;
+  const values = form.watch();
+  const hasVacancy = Boolean(values.vacancy?.trim());
+  const { matched, missing } = compareDraft(values);
+  const mode = !hasVacancy ? "general" : matched.length ? "tailored" : "unmatched";
+  const [showVacancy, setShowVacancy] = useState(hasVacancy);
+  const noExperience = values.experienceMode === "no-experience";
+  const [showPersonal, setShowPersonal] = useState(Boolean(values.nombre || values.contacto));
+  const needsTask = !noExperience && values.experiencia.trim().length < 20;
+  const needsSkill = !values.habilidades.trim();
+  const { suggestions, taskOptions, rolePlaceholder, experiencePlaceholder, educationPlaceholder } =
+    getCvFormContext(values.puesto, language, noExperience);
+  const optional = en ? "Optional" : "Opcional";
+  const temporaryPhotoLabel = en ? "Saved when you sign in" : "Se guarda al iniciar sesión";
+  const photoFormats = "JPG, PNG o WebP";
+  const [showExtras, setShowExtras] = useState(() =>
+    Boolean(values.sobreMi || values.idiomas || values.informacionAdicional),
   );
 
-  const currentStep = steps[stepIndex];
-  const stepHeading = useRef<HTMLHeadingElement>(null);
-  const previousStep = useRef(stepIndex);
   useEffect(() => {
-    if (previousStep.current === stepIndex) return;
-    previousStep.current = stepIndex;
-    stepHeading.current?.focus({ preventScroll: true });
-    window.scrollTo({ top: 0, behavior: "instant" });
-  }, [stepIndex]);
-  const progressValue = ((stepIndex + 1) / steps.length) * 100;
-  const nextStep = steps[stepIndex + 1];
-  const nextButtonLabel = nextStep
-    ? `${chrome.continueTo} ${nextStep.title.toLowerCase()}`
-    : chrome.continue;
+    track("CV Wizard Opened", { template, language, ...getLandingAttribution() });
+  }, [template, language]);
 
   useEffect(() => {
-    track(chrome.opened, {
-      template,
-      language,
-      ...getLandingAttribution(),
+    if (previous.current !== step) {
+      previous.current = step;
+      heading.current?.focus({ preventScroll: true });
+      window.scrollTo({ top: 0, behavior: "instant" });
+    }
+    track("CV Wizard Step Viewed", {
+      template, language, step_id: stepId, step_title: title,
+      step_index: step + 1, total_steps: 3, ...getLandingAttribution(),
     });
-  }, [chrome.opened, language, template]);
+  }, [step, stepId, title, template, language]);
 
-  useEffect(() => {
-    track(chrome.stepViewed, {
-      template,
-      language,
-      step_id: currentStep.id,
-      step_title: currentStep.title,
-      step_index: stepIndex + 1,
-      total_steps: steps.length,
-      ...getLandingAttribution(),
+  function completeStep() {
+    recordAnalyticsEvent({
+      event_name: "form_step_completed", step_id: stepId, stage: "form", template, language,
+      cta_label: stepId === "experience" ? generationLabels[mode]
+        : values.nombre.trim() && values.contacto.trim() ? "role_with_details" : "role_deferred_details",
     });
-  }, [
-    chrome.stepViewed,
-    currentStep.id,
-    currentStep.title,
-    language,
-    stepIndex,
-    steps.length,
-    template,
-  ]);
+    track("CV Wizard Step Completed", {
+      template, language, step_id: stepId, step_title: title,
+      step_index: step + 1, total_steps: 3, ...getLandingAttribution(),
+    });
+  }
 
-  const hasLoadedData = () => {
-    const values = getValues();
-    return (
-      Boolean(fotoUrl) ||
-      Object.entries(values).some(([key, value]) =>
-        key !== "experienceMode" &&
-        (typeof value === "string" ? value.trim().length > 0 : Boolean(value)),
-      )
-    );
-  };
-
-  const handleExit = () => {
-    const shouldExit =
-      !hasLoadedData() ||
-      window.confirm(chrome.changeTemplateConfirm);
-
-    if (!shouldExit) {
+  async function continueToBackground() {
+    if (!await form.trigger([...basicFields], { shouldFocus: true })) {
+      if (form.getFieldState("nombre").invalid || form.getFieldState("contacto").invalid) setShowPersonal(true);
       return;
     }
+    completeStep();
+    setStep(1);
+  }
 
-    track(chrome.abandoned, {
-      template,
-      language,
-      reason: "change_template",
-      step_id: currentStep.id,
-      step_index: stepIndex + 1,
-      ...getLandingAttribution(),
-    });
-
-    onChangeTemplate();
-  };
-
-  const handleStepBack = () => {
-    if (stepIndex === 0) {
-      handleExit();
-      return;
-    }
-    setStepIndex((prev) => prev - 1);
-  };
-
-  const handleNext = async () => {
-    const isValid = await trigger(currentStep.fields, { shouldFocus: true });
-    if (!isValid) return;
-
-    recordAnalyticsEvent({ event_name: "form_step_completed", step_id: currentStep.id, stage: "form", template, language });
-
-    track(chrome.stepCompleted, {
-      template,
-      language,
-      step_id: currentStep.id,
-      step_title: currentStep.title,
-      step_index: stepIndex + 1,
-      total_steps: steps.length,
-      ...getLandingAttribution(),
-    });
-
-    setStepIndex((prev) => Math.min(prev + 1, steps.length - 1));
-  };
-
-  const handleStepSelect = (targetIndex: number) => {
-    if (targetIndex > stepIndex) return;
-    setStepIndex(targetIndex);
-  };
-
-  const handleFinalSubmit = handleSubmit(async (data) => {
-    recordAnalyticsEvent({ event_name: "form_step_completed", step_id: currentStep.id, stage: "form", template, language });
-    track(chrome.stepCompleted, {
-      template,
-      language,
-      step_id: currentStep.id,
-      step_title: currentStep.title,
-      step_index: stepIndex + 1,
-      total_steps: steps.length,
-      ...getLandingAttribution(),
-    });
+  const generate = handleSubmit(async data => {
+    completeStep();
     await onSubmit(data);
+  }, invalid => {
+    if (basicFields.some(field => invalid[field])) setStep(0);
+    if (invalid.nombre || invalid.contacto) setShowPersonal(true);
+    track("CV Wizard Validation", {
+      step_id: stepId, language, task: Boolean(invalid.experiencia), skills: Boolean(invalid.habilidades),
+      education: Boolean(invalid.formacion), other: Boolean(invalid.sobreMi || invalid.idiomas || invalid.informacionAdicional),
+    });
+    if (invalid.sobreMi || invalid.idiomas || invalid.informacionAdicional) setShowExtras(true);
   });
+
+  function textArea(
+    name: "contacto" | "experiencia" | "formacion" | "habilidades" | "idiomas" | "informacionAdicional" | "sobreMi",
+    label: string, placeholder: string, rows = 2, isOptional = false,
+  ) {
+    const issue = errors[name];
+    return (
+      <FieldError id={name + "-error"} message={issue?.message}>
+        <FieldLabel htmlFor={name}>
+          {label}
+          {isOptional && <span className="font-normal text-white/55">({optional})</span>}
+        </FieldLabel>
+        <textarea id={name} {...register(name)} rows={rows} className={TEXTAREA_CLASS}
+          placeholder={placeholder} aria-invalid={Boolean(issue)} aria-describedby={issue ? name + "-error" : undefined} />
+      </FieldError>
+    );
+  }
 
   return (
     <form
-      onSubmit={handleFinalSubmit}
-      className="relative mx-auto flex min-h-[calc(100dvh-5rem)] w-full max-w-5xl flex-col text-white"
+      onSubmit={event => {
+        if (busy || step === 0) {
+          event.preventDefault();
+          if (!busy) void continueToBackground();
+        } else {
+          void generate(event);
+        }
+      }}
+      className="mx-auto w-full max-w-5xl pb-24 text-white sm:pb-6"
     >
-      <div className="hidden" />
-
-      <div className="border-b border-white/9 px-1 pb-4 pt-2 sm:px-0 sm:pb-5">
-        <div className="relative flex items-start gap-2">
-          <Button
-            type="button"
-            variant="outline"
-            onClick={handleStepBack}
-            className="hidden"
-          >
-            <ArrowLeft className="h-4 w-4" />
-            <span className="hidden sm:inline">{chrome.back}</span>
-          </Button>
-
-          <div className="min-w-0 flex-1">
-            <div className="hidden">
-              <span className="inline-flex items-center gap-1.5 rounded-full border border-white/10 bg-white/[0.035] px-2.5 py-1 text-[10px] font-medium uppercase tracking-[0.16em] text-white/62">
-                <Wand2 className="h-3.5 w-3.5 text-[#A78BFA]" />
-                {copy.badge}
-              </span>
-              <span className="rounded-full border border-[#7c4dd4]/18 bg-[#7c4dd4]/10 px-2.5 py-1 text-[10px] font-medium uppercase tracking-[0.16em] text-[#d8cbf7]">
-                {chrome.stepLabel} {chrome.stepCount(stepIndex + 1, steps.length)}
-              </span>
-              <span className="hidden rounded-full border border-white/8 bg-white/[0.02] px-2.5 py-1 text-[10px] font-medium uppercase tracking-[0.16em] text-white/52 sm:inline-flex">
-                {templateName}
-              </span>
-            </div>
-
-            <div className="flex items-start justify-between gap-4">
-              <div className="min-w-0">
-                <div className="flex flex-wrap items-center gap-x-3 text-xs font-medium text-[#C4B5FD]">
-                  <span>{chrome.stepLabel} {chrome.stepCount(stepIndex + 1, steps.length)}</span>
-                  <button
-                    type="button"
-                    onClick={handleExit}
-                    aria-label={`${chrome.changeTemplate}: ${templateName}`}
-                    className="inline-flex min-h-10 items-center gap-1.5 rounded-lg hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#A78BFA]"
-                  >
-                    <Palette className="size-3.5" aria-hidden="true" />
-                    {templateName}
-                    <span className="underline underline-offset-4">{language === "en" ? "Change" : "Cambiar"}</span>
-                  </button>
-                </div>
-                <h1 ref={stepHeading} tabIndex={-1} className="mt-1 text-2xl font-semibold tracking-[-0.035em] text-[#F6F2EA] outline-none">
-                  {currentStep.title}
-                </h1>
-                <p className="mt-1.5 max-w-2xl text-sm leading-6 text-white/66">
-                  {currentStep.description}
-                </p>
-                <p className="mt-1 text-xs text-white/52">{chrome.autosave}</p>
-              </div>
-              <div className="hidden min-w-[104px] text-right lg:block">
-                <p className="text-[10px] uppercase tracking-[0.2em] text-white/34">
-                  {chrome.progressLabel}
-                </p>
-                <p className="mt-1 text-sm font-medium text-white/74">
-                  {Math.round(progressValue)}%
-                </p>
-              </div>
-            </div>
-          </div>
-
-          <DropdownMenu>
-            <DropdownMenuTrigger asChild>
-              <button
-                type="button"
-                className="inline-flex size-11 items-center justify-center rounded-full border border-white/10 bg-white/[0.025] text-white/76 transition-colors hover:border-white/18 hover:bg-white/[0.05] hover:text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#8B5CF6]/45"
-                aria-label={chrome.options}
-              >
-                <MoreHorizontal className="h-4 w-4" />
-              </button>
-            </DropdownMenuTrigger>
-            <DropdownMenuContent
-              align="end"
-              className="w-56 rounded-2xl border-white/10 bg-[#12121A]/96 p-1.5 text-white shadow-[0_20px_60px_rgba(5,5,12,0.55)] backdrop-blur-xl"
-            >
-              <DropdownMenuItem
-                onClick={handleExit}
-                className="rounded-xl px-3 py-2.5 text-white/80 focus:bg-white/[0.06] focus:text-white"
-              >
-                <Palette className="h-4 w-4 text-[#A78BFA]" />
-                {chrome.changeTemplate}
-              </DropdownMenuItem>
-              <DropdownMenuItem
-                onClick={onClear}
-                className="rounded-xl px-3 py-2.5 text-white/80 focus:bg-white/[0.06] focus:text-white"
-              >
-                <Trash2 className="h-4 w-4 text-white/55" />
-                {chrome.clear}
-              </DropdownMenuItem>
-            </DropdownMenuContent>
-          </DropdownMenu>
-        </div>
-
-        <div className="relative mt-3">
-          <div className="hidden">
-            <span>{currentStep.title}</span>
-            <span className="font-medium text-white/64">
-              {chrome.stepCount(stepIndex + 1, steps.length)}
-            </span>
-          </div>
-          <Progress
-            value={progressValue}
-            aria-label={`${chrome.progressLabel}: ${Math.round(progressValue)}%`}
-            className="h-1 rounded-full bg-white/[0.06] [&_[data-slot=progress-indicator]]:bg-[#7c4dd4]"
-          />
-          <div className="mt-3 grid grid-cols-5 gap-2" aria-label={chrome.progressLabel}>
-            {steps.map((step, index) => {
-              const isActive = index === stepIndex;
-              const isDone = index < stepIndex;
-              const isLocked = index > stepIndex;
-
-              return (
-                <button
-                  key={step.id}
-                  type="button"
-                  onClick={() => handleStepSelect(index)}
-                  disabled={isLocked}
-                  className={cn(
-                    "group inline-flex min-h-11 shrink-0 items-center justify-center gap-2 rounded-2xl border px-2 py-2 text-left transition-colors duration-200 lg:justify-start lg:px-3",
-                    isActive
-                      ? "border-[#8b5cf6]/28 bg-[#1a1723] text-white"
-                      : isDone
-                        ? "border-white/10 bg-white/[0.035] text-white/72 hover:border-white/15 hover:bg-white/[0.055]"
-                        : "border-white/8 bg-white/[0.018] text-white/45",
-                    isLocked && "cursor-not-allowed",
-                  )}
-                  aria-current={isActive ? "step" : undefined}
-                >
-                  <span
-                    className={cn(
-                      "flex size-7 items-center justify-center rounded-xl border text-[11px] transition-colors",
-                      isActive
-                        ? "border-[#8b5cf6]/22 bg-[#8b5cf6]/12 text-[#efe8ff]"
-                        : isDone
-                          ? "border-white/10 bg-white/[0.06] text-white/72"
-                          : "border-white/8 bg-white/[0.025] text-white/42",
-                    )}
-                  >
-                    <step.icon className="h-3.5 w-3.5" />
-                  </span>
-                  <span className="hidden min-w-0 flex-col lg:flex">
-                    <span className="text-[10px] uppercase tracking-[0.14em] text-white/32">
-                      {chrome.stepLabel} {index + 1}
-                    </span>
-                    <span className="text-[12px] font-medium">{step.title}</span>
-                  </span>
-                </button>
-              );
-            })}
-          </div>
-        </div>
+      <div className="flex items-center justify-between gap-2">
+        <p className="text-xs font-medium text-[#C4B5FD]">{en ? "Step" : "Paso"} {step + 1}/3</p>
+        <DropdownMenu>
+          <DropdownMenuTrigger asChild>
+            <button type="button" disabled={busy} aria-label={en ? "Options" : "Opciones"}
+              className="inline-flex min-h-11 items-center gap-2 rounded-xl px-2 text-xs text-white/70 hover:bg-white/5">
+              <Palette className="size-4" />{templateName}<MoreHorizontal className="size-4" />
+            </button>
+          </DropdownMenuTrigger>
+          <DropdownMenuContent align="end">
+            <DropdownMenuItem onClick={onChangeTemplate}><Palette />{copy.changeTemplate}</DropdownMenuItem>
+            <DropdownMenuItem onClick={() => {
+              if (!window.confirm(en ? "Clear all details in this draft?" : "¿Borrar todos los datos de este borrador?")) return;
+              onClear();
+              setShowPersonal(false);
+              setShowVacancy(false);
+              setShowExtras(false);
+              setStep(0);
+            }}><Trash2 />{copy.clear}</DropdownMenuItem>
+          </DropdownMenuContent>
+        </DropdownMenu>
       </div>
+      <ol className="grid grid-cols-3 gap-2">
+        {titles.map((name, index) => (
+          <li key={name} aria-current={step === index ? "step" : undefined}
+            className={cn("border-t-[3px] pt-2 text-xs font-medium sm:text-sm",
+              index <= step ? "border-[#A78BFA] text-[#DED1FF]" : "border-white/15 text-white/55")}>
+            {index + 1}. {name}
+          </li>
+        ))}
+      </ol>
 
-      <div className="min-h-0 flex-1 py-5 sm:py-6">
-        <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_268px] lg:gap-x-10">
-          <div className="min-w-0 space-y-6">
-            <AnimatePresence mode="wait">
-              <motion.section
-                key={currentStep.id}
-                initial={{ opacity: 0, y: 14, scale: 0.99 }}
-                animate={{ opacity: 1, y: 0, scale: 1 }}
-                exit={{ opacity: 0, y: -10, scale: 0.99 }}
-                transition={{ duration: 0.18, ease: "easeOut" }}
-                className="min-w-0"
-              >
-                <StepFields
-                  language={language}
-                  form={form}
-                  noExperience={noExperience}
-                  suggestions={suggestions}
-                  stepId={currentStep.id}
-                  copy={copy}
-                  template={template}
-                  fotoUrl={fotoUrl}
-                  register={register}
-                  errors={errors}
-                  onImageUpload={onImageUpload}
-                  fieldClass={FIELD_CLASS}
-                  textareaClass={TEXTAREA_CLASS}
-                  photoFormats={chrome.photoFormats}
-                  temporaryPhotoLabel={chrome.temporaryPhoto}
-                  optionalLabel={chrome.optional}
-                />
-              </motion.section>
-            </AnimatePresence>
-
-            <div className="min-w-0 border-t border-white/9 pt-4">
-              {error ? (
-                <div role="alert" aria-live="polite" className="mb-4 rounded-2xl border border-red-500/24 bg-red-500/10 p-3 text-sm text-red-200">
-                  <div className="flex items-start gap-2">
-                    <AlertCircle className="mt-0.5 h-4 w-4 shrink-0" />
-                    <span>{error}</span>
-                  </div>
+      <div className="mt-6 grid min-w-0 items-start gap-8 lg:grid-cols-[minmax(0,1fr)_300px] lg:gap-12">
+        <div className="min-w-0 space-y-5">
+          <header>
+            <h1 tabIndex={-1} ref={heading} className="text-2xl font-semibold tracking-tight outline-none">
+              {step === 0 ? copy.role : (en ? "Your background" : "Tu trayectoria")}
+            </h1>
+            <p className="mt-1 text-sm leading-6 text-white/70">{step === 0 ? copy.basicDescription : en
+              ? "AI will write your summary from these details. Review and edit it before paying."
+              : "La IA va a redactar tu perfil con estos datos. Podés revisarlo y editarlo antes de pagar."}</p>
+          </header>
+          <fieldset disabled={busy} className="min-w-0 space-y-5">
+            {step === 0 ? (
+              <div key="basic" className="space-y-4">
+                <FieldError id="puesto-error" message={errors.puesto?.message}>
+                  <input id="puesto" {...register("puesto")} className={FIELD_CLASS} placeholder={rolePlaceholder}
+                    aria-label={copy.role} maxLength={140} enterKeyHint="next"
+                    aria-invalid={Boolean(errors.puesto)} aria-describedby={errors.puesto ? "puesto-error" : undefined} />
+                </FieldError>
+                <div className="flex flex-wrap gap-2">
+                  {roles.map(role => (
+                    <button type="button" key={role} aria-pressed={values.puesto === role}
+                      className="min-h-11 rounded-full border border-white/15 px-3 text-sm text-white/85 hover:border-[#C4B5FD] aria-pressed:border-[#A78BFA] aria-pressed:bg-[#A78BFA]/15"
+                      onClick={() => form.setValue("puesto", role, { shouldDirty: true, shouldValidate: true })}>
+                      {role}
+                    </button>
+                  ))}
                 </div>
-              ) : null}
-              <div className="flex items-end gap-2">
-                {stepIndex > 0 && (
-                  <Button
-                    type="button"
-                    variant="outline"
-                    onClick={handleStepBack}
-                    className="h-11 rounded-full border-white/10 bg-white/[0.025] px-4 text-white/80 transition-colors hover:border-white/18 hover:bg-white/[0.05] hover:text-white"
-                  >
-                    <ArrowLeft className="h-4 w-4" />
-                    <span>{chrome.back}</span>
-                  </Button>
+                <details open={showPersonal} onToggle={event => setShowPersonal(event.currentTarget.open)} className="border-t border-white/10">
+                  <summary className="cursor-pointer py-3 text-sm text-[#C4B5FD]">
+                    {en ? "Name and contact details (optional now)" : "Nombre y contacto (opcional por ahora)"}
+                  </summary>
+                  <div className="space-y-3">
+                    <FieldError id="nombre-error" message={errors.nombre?.message}>
+                      <FieldLabel htmlFor="nombre">{copy.fullName}</FieldLabel>
+                      <input id="nombre" autoComplete="name" {...register("nombre")} className={FIELD_CLASS}
+                        placeholder={copy.fullNamePlaceholder} aria-invalid={Boolean(errors.nombre)}
+                        aria-describedby={errors.nombre ? "nombre-error" : undefined} />
+                    </FieldError>
+                    {textArea("contacto", copy.contact, copy.contactPlaceholder, 2)}
+                  </div>
+                </details>
+                {templateAllowsPhoto(template) && (
+                  <details open={Boolean(fotoUrl)}>
+                    <summary className="cursor-pointer py-2 text-sm text-[#C4B5FD]">{copy.photo}</summary>
+                    <label className="group flex min-h-[150px] cursor-pointer flex-col items-center justify-center rounded-2xl border border-dashed border-white/12 bg-white/[0.025] px-4 py-4 text-center transition-all hover:border-[#8B5CF6]/24 hover:bg-white/[0.045]">
+                      <input
+                        id="foto-cv"
+                        type="file"
+                        accept="image/jpeg,image/png,image/webp"
+                        onChange={onImageUpload}
+                        className="sr-only"
+                      />
+                      {fotoUrl ? (
+                        <>
+                          <img
+                            src={fotoUrl}
+                            alt={copy.photo}
+                            className="size-20 rounded-2xl border border-white/10 object-cover"
+                          />
+                          {fotoUrl.startsWith("blob:") ? (
+                            <span className="mt-2 text-[11px] font-medium text-[#C4B5FD]">
+                              {temporaryPhotoLabel}
+                            </span>
+                          ) : null}
+                        </>
+                      ) : (
+                        <>
+                          <div className="mb-2 flex size-10 items-center justify-center rounded-2xl border border-white/10 bg-white/[0.04] text-white/62 transition-colors group-hover:text-white/86">
+                            <Upload className="h-4 w-4" />
+                          </div>
+                          <span className="text-sm font-medium text-white/84">
+                            {copy.uploadImage}
+                          </span>
+                          <span className="mt-1 text-xs text-white/46">{photoFormats}</span>
+                        </>
+                      )}
+                    </label>
+                  </details>
                 )}
-
-                <div className="min-w-0 flex-1">
-                  <div className="hidden">
-                    <span>{currentStep.title}</span>
-                    <span>{chrome.stepCount(stepIndex + 1, steps.length)}</span>
+              </div>
+            ) : (
+              <div key="background" className="space-y-6">
+                <details open={showVacancy} onToggle={event => setShowVacancy(event.currentTarget.open)}
+                  className="rounded-2xl border border-violet-300/25 bg-violet-400/[0.06] px-4 text-sm">
+                  <summary className="cursor-pointer py-4 font-medium text-[#D8CAFF]">
+                    {hasVacancy
+                      ? en ? "Review job posting" : "Revisar aviso de empleo"
+                      : en ? "Tailor to a job posting (optional)" : "Adaptar a una vacante (opcional)"}
+                  </summary>
+                  <div className="space-y-3 pb-4 leading-5">
+                    <label htmlFor="vacancy" className="block">{en ? "Job requirements" : "Requisitos del aviso"}</label>
+                    <textarea id="vacancy" rows={3} {...register("vacancy")} maxLength={MAX_VACANCY_LENGTH}
+                      className={TEXTAREA_CLASS} placeholder={en ? "Paste the job description" : "Pegá acá la descripción del puesto"} />
+                    <p className="text-xs leading-5 text-white/65">{en
+                      ? "The posting stays in this tab. AI gets your resume details and up to 10 matching terms."
+                      : "El aviso queda en esta pestaña. La IA recibe los datos de tu CV y hasta 10 palabras que coincidan."}</p>
+                    {hasVacancy && <>
+                      <div className="space-y-2 break-words border-t border-white/10 pt-3" aria-live="polite">
+                        {matched.length ? <p className="text-emerald-200">{en ? "To highlight" : "Para destacar"} · {matched.join(", ")}</p>
+                          : <p>{en ? "No matches yet. Without matches, you’ll get a general resume." : "Todavía no hay coincidencias. Si seguís así, se generará un CV general."}</p>}
+                        {missing.length > 0 && <p className="text-amber-200">{en ? "To review" : "Para revisar"} · {missing.join(", ")}</p>}
+                      </div>
+                      <p className="text-white/70">{en
+                        ? "We look for exact words. Check synonyms and add only skills you can demonstrate."
+                        : "Buscamos palabras exactas. Revisá sinónimos y agregá solo lo que puedas demostrar."}</p>
+                      <button type="button" className="text-[#D8CAFF] underline underline-offset-4"
+                        onClick={() => form.setValue("vacancy", "", { shouldDirty: true })}>
+                        {en ? "Remove posting" : "Quitar aviso"}
+                      </button>
+                    </>}
                   </div>
-                  {stepIndex < steps.length - 1 ? (
-                    <Button
-                      key={`next-${currentStep.id}`}
-                      type="button"
-                      onClick={handleNext}
-                      className="h-12 w-full rounded-full bg-[#F6F2EA] px-5 text-[15px] font-semibold text-[#111113] shadow-none transition-colors hover:bg-[#EDE8DE] focus-visible:ring-[#A78BFA]/55"
-                    >
-                      <span className="sm:hidden">{stepIndex === 0 ? nextButtonLabel : chrome.continue}</span>
-                      <span className="hidden sm:inline">{nextButtonLabel}</span>
-                      <ChevronRight className="h-4 w-4" />
-                    </Button>
-                  ) : (
-                    <Button
-                      key={`submit-${currentStep.id}`}
-                      type="submit"
-                      disabled={isGenerating || isSubmitting}
-                      className="h-12 w-full rounded-full bg-[#F6F2EA] px-5 text-[15px] font-semibold text-[#111113] shadow-none transition-colors hover:bg-[#EDE8DE] focus-visible:ring-[#A78BFA]/55 disabled:bg-[#8D8982] disabled:text-[#27262A]"
-                    >
-                      <Sparkles className="h-4 w-4" />
-                      {isGenerating || isSubmitting ? copy.generating : copy.generate}
-                      {isGenerating || isSubmitting ? (
-                        <Loader2 className="h-4 w-4 animate-spin" />
-                      ) : null}
-                    </Button>
-                  )}
+                </details>
+                <fieldset className="min-w-0">
+                  <legend className="mb-2 text-sm font-medium">{en ? "Work experience or projects" : "Experiencia o proyectos"}</legend>
+                  <div className="grid grid-cols-2 gap-2">
+                    {(["with-experience", "no-experience"] as const).map((mode, i) => (
+                      <label key={mode} className={cn("flex min-h-12 cursor-pointer items-center gap-2 rounded-xl border px-3 py-2 text-sm",
+                        i === Number(noExperience) ? "border-[#A78BFA]/70 bg-[#A78BFA]/10" : "border-white/15 text-white/70")}>
+                        <input type="radio" {...register("experienceMode")} value={mode} className="accent-[#A78BFA]" />
+                        {i === 0 ? (en ? "I have some" : "Tengo experiencia") : (en ? "None yet" : "Todavía no tengo")}
+                      </label>
+                    ))}
+                  </div>
+                </fieldset>
+                {noExperience ? (
+                  <p className="text-sm leading-6 text-white/65">{en
+                    ? "Work experience will be left out. Any text you entered stays in your draft."
+                    : "Vamos a omitir la experiencia. Si escribiste algo, se conserva en el borrador."}</p>
+                ) : (
+                  <div className="space-y-3">
+                    {taskOptions.length > 0 && <Suggestions
+                      label={en ? "Select only tasks you performed" : "Elegí solo las tareas que hiciste"}
+                      options={taskOptions} form={form} name="experiencia" />}
+                    {textArea("experiencia", en ? "Job or project details" : "Trabajo o proyecto",
+                      experiencePlaceholder, 4)}
+                    <p className="text-xs leading-5 text-white/60">{en
+                      ? "Add your role, employer and dates if applicable. Separate jobs with a blank line."
+                      : "Sumá el cargo, la empresa y las fechas si corresponde. Separá cada trabajo con una línea en blanco."}</p>
+                  </div>
+                )}
+                <div className="space-y-3 border-t border-white/10 pt-5">
+                  <Suggestions label={en ? "Select your skills or write your own" : "Elegí tus habilidades o escribí las tuyas"}
+                    options={suggestions} form={form} name="habilidades" />
+                  {textArea("habilidades", copy.skills, en ? "One skill per line" : "Una habilidad por línea")}
                 </div>
+                {textArea("formacion", copy.educationTitle, educationPlaceholder, 2, true)}
+                <details open={showExtras} onToggle={e => setShowExtras(e.currentTarget.open)} className="border-t border-white/10">
+                  <summary className="cursor-pointer py-4 text-sm text-[#C4B5FD]">
+                    {en ? "Languages, notes and personal summary" : "Idiomas, datos adicionales y perfil propio"}
+                  </summary>
+                  <div className="space-y-4">
+                    {textArea("idiomas", copy.languages, copy.languagesPlaceholder, 2, true)}
+                    {textArea("informacionAdicional", copy.additional, copy.additionalPlaceholder, 2, true)}
+                    {textArea("sobreMi", en ? "Notes for your summary" : "Notas para tu perfil",
+                      en ? "Leave blank for an automatic summary." : "Dejalo vacío para que la IA redacte tu perfil.", 3, true)}
+                  </div>
+                </details>
               </div>
+            )}
+          </fieldset>
+
+          <div className="fixed inset-x-0 bottom-0 z-30 border-t border-white/10 bg-[#111113] px-3 pt-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))] sm:static sm:px-0 sm:pt-5">
+            {error && <p role="alert" className="mb-3 text-sm text-red-300">{error}</p>}
+            <div className="flex gap-2">
+              {step === 1 && (
+                <Button type="button" variant="outline" disabled={busy} onClick={() => setStep(0)}
+                  className="h-12 rounded-full border-white/20 bg-transparent px-4 text-white">
+                  <ArrowLeft />{en ? "Back" : "Volver"}
+                </Button>
+              )}
+              <Button type="submit" disabled={busy} className="h-12 min-w-0 flex-1 rounded-full bg-[#F6F2EA] px-2 font-semibold text-[#111113] hover:bg-white">
+                {step === 0 ? <>{en ? "Continue to background" : "Continuar a trayectoria"}<ChevronRight /></>
+                  : busy ? <><Loader2 className="animate-spin" />{copy.generating}</>
+                  : <><Sparkles />{mode === "tailored" ? (en ? "Tailor resume" : "Generar CV adaptado") : copy.generate}</>}
+              </Button>
             </div>
+            <p role="status" className="mt-2 text-center text-xs leading-5 text-white/70">
+              {step === 0 ? (en ? "You can add your name and contact details in the preview." : "Podés sumar tu nombre y contacto en la vista previa.")
+                : busy ? (en ? "Preparing your free preview…" : "Preparando tu vista previa gratis…")
+                : needsTask && values.experiencia.trim() ? (en ? "Describe your task in at least 20 characters." : "Describí tu tarea en al menos 20 caracteres.")
+                : needsTask && !taskOptions.length ? (en ? "Describe a task or select “None yet”." : "Contá una tarea o marcá «Todavía no tengo».")
+                : needsTask ? (en ? "Pick a task or select “None yet”." : "Elegí una tarea o marcá «Todavía no tengo».")
+                : needsSkill ? (en ? "Choose or add a skill." : "Elegí o escribí una habilidad.")
+                : (en ? "Ready for your free preview." : "Todo listo para ver tu CV gratis.")}
+            </p>
           </div>
-
-          <aside className="border-t border-white/9 pt-6 lg:sticky lg:top-20 lg:self-start lg:border-t-0 lg:border-l lg:border-white/9 lg:pl-6 lg:pt-0">
-            <section>
-              <div className="mb-3 flex items-center gap-2">
-                <div className="flex size-8 items-center justify-center rounded-xl bg-white/[0.04] text-[#A78BFA]">
-                  <FileText className="h-4 w-4" />
-                </div>
-                <p className="text-[10px] font-medium uppercase tracking-[0.16em] text-white/54">
-                  {chrome.exampleLabel}
-                </p>
-              </div>
-              <ExamplePreview step={currentStep} previewLabel={chrome.suggestedPreview} />
-            </section>
-
-            <div className="my-4 h-px bg-white/8" />
-
-            <section>
-              <div className="mb-3 flex items-center gap-2">
-                <div className="flex size-8 items-center justify-center rounded-xl bg-[#8B5CF6]/10 text-[#d8cbf7]">
-                  <Sparkles className="h-4 w-4" />
-                </div>
-                <p className="text-[10px] font-medium uppercase tracking-[0.16em] text-white/54">
-                  {chrome.helpLabel}
-                </p>
-              </div>
-              <p className="text-[15px] font-medium text-[#F4F2FF]">
-                {currentStep.helperTitle}
-              </p>
-              <p className="mt-2 text-[14px] leading-6 text-white/68">
-                {currentStep.helperText}
-              </p>
-            </section>
-
-
-          </aside>
         </div>
-      </div>
 
+        <aside className="hidden min-w-0 space-y-4 lg:sticky lg:top-24 lg:block">
+          <h2 className="flex items-center gap-2 text-sm font-medium text-white/80"><FileText className="size-4 text-[#C4B5FD]" />{en ? "Your draft" : "Tu borrador"}</h2>
+          <div className="space-y-4 rounded-xl border border-white/10 bg-white/[0.035] p-5 text-sm break-words">
+            <div>
+              <p className="text-lg font-medium">{values.nombre || copy.fullName}</p>
+              <p className="text-[#C4B5FD]">{values.puesto || (en ? "Target role" : "Puesto objetivo")}</p>
+              <p className="mt-2 whitespace-pre-line text-xs text-white/65">{values.contacto}</p>
+            </div>
+            <p className="border-t border-white/10 pt-4 text-sm leading-6 text-white/70">
+              {values.sobreMi || (en ? "AI will write your summary when you generate your resume." : "Al generar tu CV, la IA va a escribir tu perfil profesional.")}
+            </p>
+            {[[copy.experienceTitle, noExperience ? "" : values.experiencia], [copy.skills, values.habilidades], [copy.educationTitle, values.formacion]].map(([label, value]) =>
+              value && <div key={label}><h3 className="font-medium">{label}</h3><p className="mt-1 line-clamp-4 whitespace-pre-line text-xs leading-5 text-white/65">{value}</p></div>
+            )}
+          </div>
+        </aside>
+      </div>
     </form>
   );
 }
 
-function ExamplePreview({
-  step,
-  previewLabel,
-}: {
-  step: WizardStep;
-  previewLabel: string;
+function Suggestions({ form, label, options, name }: {
+  form: Props["form"];
+  label: string;
+  options: string[];
+  name: "experiencia" | "habilidades";
 }) {
-  const exampleLines = step.example
-    .split("\n")
-    .map((line) => line.trim())
-    .filter(Boolean);
-
+  const value = form.watch(name) || "";
+  const lines = value.split("\n");
+  const matches = (item: string, option: string) => item.trim().toLowerCase() === option.toLowerCase();
   return (
-    <div className="border-y border-white/9 py-4">
-      <p className="text-[11px] uppercase tracking-[0.16em] text-white/42">
-        {previewLabel}
-      </p>
-      <div className="mt-3 space-y-2">
-        {exampleLines.map((line, index) => (
-          <p
-            key={line}
-            className={cn(
-              "text-[13px] leading-6 text-white/72",
-              index > 0 && "border-t border-white/8 pt-2",
-            )}
-          >
-            {line}
-          </p>
-        ))}
+    <fieldset className="min-w-0">
+      <legend className="mb-2 text-sm text-white/75">{label}</legend>
+      <div className="flex flex-wrap gap-2">
+        {options.map(option => {
+          const selected = lines.some(line => matches(line, option));
+          const included = name === "habilidades" && !selected && value.split(/[\n;,]/).some(item => matches(item, option));
+          const Icon = selected || included ? Check : Plus;
+          return <button key={option} type="button" aria-pressed={selected || included} disabled={included}
+            className="inline-flex min-h-11 max-w-full items-center gap-2 rounded-xl border border-white/15 px-3 py-2 text-left text-xs leading-5 text-white/80 hover:border-[#C4B5FD] aria-pressed:border-[#A78BFA]/70 aria-pressed:bg-[#A78BFA]/10 aria-pressed:text-[#E0D5FF]"
+            onClick={() => {
+              const updated = selected ? lines.filter(line => !matches(line, option)).join("\n")
+                : [value.trimEnd(), option].filter(Boolean).join("\n");
+              form.setValue(name, updated, { shouldDirty: true, shouldValidate: true });
+            }}>
+            <Icon className="size-3.5 shrink-0" aria-hidden />{option}
+          </button>;
+        })}
       </div>
-    </div>
-  );
-}
-
-function StepFields({
-  language, form, noExperience, suggestions,
-  stepId,
-  copy,
-  template,
-  fotoUrl,
-  register,
-  errors,
-  onImageUpload,
-  fieldClass,
-  textareaClass,
-  photoFormats,
-  temporaryPhotoLabel,
-  optionalLabel,
-}: {
-  language: AppLanguage;
-  form: UseFormReturn<DatosCVFormulario>;
-  noExperience: boolean;
-  suggestions: string[];
-  stepId: WizardStep["id"];
-  copy: FormCopy;
-  template: string;
-  fotoUrl: string | null;
-  register: UseFormReturn<DatosCVFormulario>["register"];
-  errors: UseFormReturn<DatosCVFormulario>["formState"]["errors"];
-  onImageUpload: (event: ChangeEvent<HTMLInputElement>) => Promise<void>;
-  fieldClass: string;
-  textareaClass: string;
-  photoFormats: string;
-  temporaryPhotoLabel: string;
-  optionalLabel: string;
-}) {
-  if (stepId === "basic") {
-    const allowsPhoto = templateAllowsPhoto(template);
-
-    return (
-      <div className="space-y-5">
-        <div className="grid gap-4 md:grid-cols-2">
-          <FieldError id="puesto-error" message={errors.puesto?.message}>
-            <FieldLabel htmlFor="puesto">{copy.role}</FieldLabel>
-            <input
-              id="puesto"
-              {...register("puesto")}
-              className={fieldClass}
-              placeholder={copy.rolePlaceholder}
-              aria-invalid={Boolean(errors.puesto)}
-              aria-describedby={errors.puesto ? "puesto-error" : undefined}
-            />
-          </FieldError>
-
-          <FieldError id="nombre-error" message={errors.nombre?.message}>
-            <FieldLabel htmlFor="nombre">{copy.fullName}</FieldLabel>
-            <input
-              id="nombre"
-              autoComplete="name"
-              {...register("nombre")}
-              className={fieldClass}
-              placeholder={copy.fullNamePlaceholder}
-              aria-invalid={Boolean(errors.nombre)}
-              aria-describedby={errors.nombre ? "nombre-error" : undefined}
-            />
-          </FieldError>
-        </div>
-
-        <div
-          className={cn(
-            "grid gap-4",
-            allowsPhoto ? "md:grid-cols-[minmax(0,1fr)_228px]" : "",
-          )}
-        >
-          <FieldError id="contacto-error" message={errors.contacto?.message}>
-            <FieldLabel htmlFor="contacto" icon={Mail}>{copy.contact}</FieldLabel>
-            <textarea
-              id="contacto"
-              {...register("contacto")}
-              rows={6}
-              className={textareaClass}
-              placeholder={copy.contactPlaceholder}
-              aria-invalid={Boolean(errors.contacto)}
-              aria-describedby={errors.contacto ? "contacto-error" : undefined}
-            />
-          </FieldError>
-
-          {allowsPhoto ? (
-            <div>
-              <FieldLabel htmlFor="foto-cv" icon={Upload}>{copy.photo}</FieldLabel>
-              <label className="group flex min-h-[150px] cursor-pointer flex-col items-center justify-center rounded-2xl border border-dashed border-white/12 bg-white/[0.025] px-4 py-4 text-center transition-all hover:border-[#8B5CF6]/24 hover:bg-white/[0.045]">
-                <input
-                  id="foto-cv"
-                  type="file"
-                  accept="image/jpeg,image/png,image/webp"
-                  onChange={onImageUpload}
-                  className="sr-only"
-                />
-                {fotoUrl ? (
-                  <>
-                    <img
-                      src={fotoUrl}
-                      alt={copy.photo}
-                      className="size-20 rounded-2xl border border-white/10 object-cover"
-                    />
-                    {fotoUrl.startsWith("blob:") ? (
-                      <span className="mt-2 text-[11px] font-medium text-[#C4B5FD]">
-                        {temporaryPhotoLabel}
-                      </span>
-                    ) : null}
-                  </>
-                ) : (
-                  <>
-                    <div className="mb-2 flex size-10 items-center justify-center rounded-2xl border border-white/10 bg-white/[0.04] text-white/62 transition-colors group-hover:text-white/86">
-                      <Upload className="h-4 w-4" />
-                    </div>
-                    <span className="text-sm font-medium text-white/84">
-                      {copy.uploadImage}
-                    </span>
-                    <span className="mt-1 text-xs text-white/46">{photoFormats}</span>
-                  </>
-                )}
-              </label>
-            </div>
-          ) : (
-            <div className="rounded-2xl border border-white/8 bg-white/[0.025] p-4 text-sm leading-6 text-white/64">
-              <FieldLabel icon={Upload}>{copy.photo}</FieldLabel>
-              <p className="font-medium text-white/86">{copy.photoUnavailableTitle}</p>
-              <p className="mt-1">{copy.photoUnavailableText}</p>
-            </div>
-          )}
-        </div>
-      </div>
-    );
-  }
-
-  if (stepId === "summary") {
-    return (
-      <FieldError id="sobre-mi-error" message={errors.sobreMi?.message}>
-        <FieldLabel htmlFor="sobre-mi">{copy.summaryTitle}</FieldLabel>
-        <textarea
-          id="sobre-mi"
-          {...register("sobreMi")}
-          rows={7}
-          className={textareaClass}
-          placeholder={copy.summaryPlaceholder}
-          aria-invalid={Boolean(errors.sobreMi)}
-          aria-describedby={errors.sobreMi ? "sobre-mi-error" : undefined}
-        />
-      </FieldError>
-    );
-  }
-
-  if (stepId === "experience") {
-    return (
-      <div className="space-y-5">
-        <fieldset className="space-y-3">
-          <legend className="mb-3 text-sm">{language === "en" ? "Do you have work experience or projects?" : "¿Tenés experiencia o proyectos?"}</legend>
-          {(["with-experience", "no-experience"] as const).map((mode) => (
-            <label key={mode} className="flex items-center gap-3 text-sm">
-              <input type="radio" value={mode} {...register("experienceMode")} checked={mode === (noExperience ? "no-experience" : "with-experience")} />
-              {mode === "with-experience" ? (language === "en" ? "I have experience or projects to include" : "Tengo experiencia o proyectos para incluir") : (language === "en" ? "I do not have experience or projects yet" : "Todavía no tengo experiencia ni proyectos")}
-            </label>
-          ))}
-        </fieldset>
-        {noExperience ? <p className="text-sm text-white/65">{language === "en" ? "Your resume will omit this section. Any text you entered is kept in this draft, but will not be sent. Switch back to include it." : "Tu CV omitirá esta sección. El texto que escribiste se conserva en el borrador, pero no se enviará. Volvé a la otra opción para incluirlo."}</p> : (
-      <FieldError id="experiencia-error" message={errors.experiencia?.message}>
-        <FieldLabel htmlFor="experiencia">{copy.experienceTitle}</FieldLabel>
-        <textarea
-          id="experiencia"
-          {...register("experiencia")}
-          rows={11}
-          className={textareaClass}
-          placeholder={copy.experiencePlaceholder}
-          aria-invalid={Boolean(errors.experiencia)}
-          aria-describedby={errors.experiencia ? "experiencia-error" : undefined}
-        />
-      </FieldError>
-
-        )}
-      </div>
-    );
-  }
-
-  if (stepId === "education") {
-    return (
-      <FieldError id="formacion-error" message={errors.formacion?.message}>
-        <FieldLabel htmlFor="formacion">
-          {copy.educationTitle}
-          <span className="font-normal text-white/52">({optionalLabel})</span>
-        </FieldLabel>
-        <textarea
-          id="formacion"
-          {...register("formacion")}
-          rows={9}
-          className={textareaClass}
-          placeholder={copy.educationPlaceholder}
-          aria-invalid={Boolean(errors.formacion)}
-          aria-describedby={errors.formacion ? "formacion-error" : undefined}
-        />
-      </FieldError>
-    );
-  }
-
-  return (
-    <div className="space-y-5">
-      <div className="space-y-2">
-        <p className="text-sm text-white/65">{language === "en" ? "Add only skills you actually have:" : "Agregá solo habilidades que realmente tengas:"}</p>
-        <div className="flex flex-wrap gap-2">{suggestions.map((skill) => (
-          <button key={skill} type="button" className="rounded-lg border border-white/20 px-3 py-2 text-xs" onClick={() => {
-            const current = form.getValues("habilidades");
-            if (!current.split(/[\n;,]+/).some((item) => item.trim().toLowerCase() === skill.toLowerCase())) {
-              form.setValue("habilidades", current.trim() ? current + "\n" + skill : skill, { shouldDirty: true, shouldValidate: true });
-            }
-          }}>{skill}</button>
-        ))}</div>
-      </div>
-      <div className="grid gap-4 md:grid-cols-2">
-        <FieldError id="habilidades-error" message={errors.habilidades?.message}>
-          <FieldLabel htmlFor="habilidades" icon={Hammer}>{copy.skills}</FieldLabel>
-          <textarea
-            id="habilidades"
-            {...register("habilidades")}
-            rows={6}
-            className={textareaClass}
-            placeholder={copy.skillsPlaceholder}
-            aria-invalid={Boolean(errors.habilidades)}
-            aria-describedby={errors.habilidades ? "habilidades-error" : undefined}
-          />
-        </FieldError>
-
-        <FieldError id="idiomas-error" message={errors.idiomas?.message}>
-          <FieldLabel htmlFor="idiomas" icon={Languages}>
-            {copy.languages}
-            <span className="font-normal text-white/52">({optionalLabel})</span>
-          </FieldLabel>
-          <textarea
-            id="idiomas"
-            {...register("idiomas")}
-            rows={6}
-            className={textareaClass}
-            placeholder={copy.languagesPlaceholder}
-            aria-invalid={Boolean(errors.idiomas)}
-            aria-describedby={errors.idiomas ? "idiomas-error" : undefined}
-          />
-        </FieldError>
-      </div>
-
-      <div>
-        <FieldLabel htmlFor="informacion-adicional" icon={FileText}>
-          {copy.additional}
-          <span className="font-normal text-white/52">({optionalLabel})</span>
-        </FieldLabel>
-        <textarea
-          id="informacion-adicional"
-          {...register("informacionAdicional")}
-          rows={5}
-          className={textareaClass}
-          placeholder={copy.additionalPlaceholder}
-        />
-      </div>
-    </div>
+    </fieldset>
   );
 }
 
@@ -1022,6 +491,6 @@ function FieldError({
 }
 
 const FIELD_CLASS =
-  "h-12 w-full rounded-2xl border border-white/12 bg-white/[0.04] px-4 text-[16px] text-[#F3F3F7] outline-none transition-colors placeholder:text-white/52 focus:border-[#A78BFA]/48 focus:bg-white/[0.06] focus:ring-4 focus:ring-[#8B5CF6]/10 aria-invalid:border-red-400/60 sm:text-sm";
+  "h-12 scroll-mb-36 w-full rounded-2xl border border-white/12 bg-white/[0.04] px-4 text-[16px] text-[#F3F3F7] outline-none transition-colors placeholder:text-white/52 focus:border-[#A78BFA]/48 focus:bg-white/[0.06] focus:ring-4 focus:ring-[#8B5CF6]/10 aria-invalid:border-red-400/60 sm:text-sm";
 const TEXTAREA_CLASS =
-  "w-full min-h-[140px] resize-y rounded-2xl border border-white/12 bg-white/[0.04] px-4 py-3.5 text-[16px] leading-7 text-[#F3F3F7] outline-none transition-colors placeholder:text-white/52 focus:border-[#A78BFA]/48 focus:bg-white/[0.06] focus:ring-4 focus:ring-[#8B5CF6]/10 aria-invalid:border-red-400/60 sm:text-sm";
+  "w-full min-h-[84px] scroll-mb-36 resize-y rounded-2xl border border-white/12 bg-white/[0.04] px-4 py-3.5 text-[16px] leading-7 text-[#F3F3F7] outline-none transition-colors placeholder:text-white/52 focus:border-[#A78BFA]/48 focus:bg-white/[0.06] focus:ring-4 focus:ring-[#8B5CF6]/10 aria-invalid:border-red-400/60 sm:text-sm";

@@ -63,6 +63,7 @@ export default function CvParaCajeroSinExperienciaPage() {
       sections={[
         {
           title: "Ejemplo completo de CV: auxiliar de caja — primer empleo",
+          exampleRole: "Auxiliar de caja",
           paragraphs: [
             "Modelo ficticio para adaptar. Reemplaza los campos entre corchetes y conserva solo actividades, formación y habilidades reales. Elimina cualquier sección que no corresponda.",
             "[Nombre y apellido] · Auxiliar de caja — primer empleo · [Ciudad] · [Teléfono] · [Correo profesional].",

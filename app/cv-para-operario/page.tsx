@@ -66,6 +66,7 @@ export default function CvParaOperarioPage() {
       sections={[
         {
           title: "Ejemplo completo de currículum de operario de producción",
+          exampleRole: "Operario/a de producción",
           paragraphs: [
             "Modelo ficticio para adaptar a tu experiencia. Sustituye los campos entre corchetes y elimina cualquier tarea que no hayas realizado.",
             "[Nombre y apellido] · Operario de producción · [Ciudad] · [Teléfono] · [Correo electrónico].",
@@ -78,6 +79,7 @@ export default function CvParaOperarioPage() {
         },
         {
           title: "Ejemplo de currículum de operario de almacén o depósito",
+          exampleRole: "Operario de depósito",
           paragraphs: [
             "Si la oferta pide preparación de pedidos, destaca cómo identificabas cada producto y verificabas las cantidades. Adapta los datos de este ejemplo ficticio.",
             "[Nombre y apellido] · Operario de almacén · [Ciudad] · [Teléfono] · [Correo electrónico]",
@@ -94,7 +96,7 @@ export default function CvParaOperarioPage() {
             "Elige el ejemplo más cercano a tu puesto. Sustituye el producto y el control por los de tu línea de trabajo.",
           ],
           content: (
-            <CvRoleExamples examples={[
+            <CvRoleExamples path="/cv-para-operario" examples={[
               {
                 role: "Operario de envasado",
                 profile: "Operario de producción en una fábrica de alimentos con experiencia en envasado, etiquetado y preparación de cajas para despacho.",

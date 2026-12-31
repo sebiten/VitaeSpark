@@ -1,4 +1,5 @@
 import { MAX_CV_BYTES, MAX_CV_LENGTH } from "./cv-analysis";
+import { loadPdfJs } from "./load-pdf-js";
 
 export async function readCvPdf(file: File) {
   if (file.size > MAX_CV_BYTES) throw new Error("El PDF supera los 5 MB. Pegá el texto o elegí un archivo más chico.");
@@ -7,8 +8,7 @@ export async function readCvPdf(file: File) {
     throw new Error("Elegí un PDF válido o pegá el texto de tu CV.");
   }
 
-  const pdf = await import("pdfjs-dist");
-  pdf.GlobalWorkerOptions.workerSrc = new URL("pdfjs-dist/build/pdf.worker.min.mjs", import.meta.url).toString();
+  const pdf = await loadPdfJs();
   const task = pdf.getDocument({ data, disableFontFace: true, useSystemFonts: true, useWorkerFetch: false, useWasm: false });
   async function extractText() {
     const doc = await task.promise;

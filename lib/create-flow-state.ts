@@ -1,6 +1,7 @@
+import { MAX_VACANCY_LENGTH } from "./cv-analysis";
 import { z } from "zod";
 import { normalizeCreateIntent, type CreateIntent } from "./blog-intent";
-import { CVSchema, TemplateSchema } from "./schemas/cv";
+import { CVPreviewSchema, CVSchema, TemplateSchema } from "./schemas/cv";
 import type {
   CV,
   DatosCVFormulario,
@@ -57,6 +58,7 @@ function normalizeStoredData(value: Record<string, unknown>): DatosCVFormulario 
     nombre: readString(value.nombre),
     puesto: readString(value.puesto),
     contacto: readString(value.contacto),
+    vacancy: readString(value.vacancy).slice(0, MAX_VACANCY_LENGTH),
     sobreMi: readString(value.sobreMi),
     experiencia: readString(value.experiencia),
     experienceMode: value.experienceMode === "no-experience" ? "no-experience" : "with-experience",
@@ -107,7 +109,8 @@ export function parseStoredCreateDraft(
           : value.generatedCv.foto_url,
       }
     : value.generatedCv;
-  const generatedCvResult = CVSchema.safeParse(generatedCvCandidate);
+  const previewSchema = pendingCvId.success ? CVSchema : CVPreviewSchema;
+  const generatedCvResult = previewSchema.safeParse(generatedCvCandidate);
   const generatedCvInvalid =
     generatedCvCandidate !== undefined && !generatedCvResult.success;
   const generatedCv = generatedCvResult.success

@@ -76,6 +76,7 @@ export default function CvParaLimpiezaPage() {
       sections={[
         {
           title: "Ejemplo completo de CV: personal de limpieza de oficinas",
+          exampleRole: "Personal de limpieza de oficinas",
           paragraphs: [
             "Modelo ficticio para adaptar. Reemplaza los campos entre corchetes y conserva solo actividades, formación y habilidades reales. Elimina cualquier sección que no corresponda.",
             "[Nombre y apellido] · Personal de limpieza de oficinas · [Ciudad] · [Teléfono] · [Correo profesional].",
@@ -89,6 +90,8 @@ export default function CvParaLimpiezaPage() {
         },
         {
           title: "Ejemplo de currículum para limpieza sin experiencia laboral",
+          exampleRole: "Auxiliar de limpieza",
+          firstJob: true,
           paragraphs: [
             "Caso ficticio: una persona colaboró en un club de barrio y ahora busca su primer empleo de limpieza en un comercio. Usa tus propios datos y conserva solo lo que hayas hecho.",
             "[Nombre y apellido] · Auxiliar de limpieza · [Ciudad] · [Teléfono] · [Correo electrónico].",

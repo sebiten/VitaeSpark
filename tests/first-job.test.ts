@@ -10,6 +10,12 @@ import { previewCv, previewDraft } from "./fixtures/preview-cv";
 
 const input = { ...previewDraft.data, experienceMode: "no-experience" as const, experiencia: "", formacion: "" };
 describe("primer empleo", () => {
+  it("mantiene un perfil válido sin inventar antecedentes si falta el resumen del modelo", () => {
+    const cv = normalizeCvGenerationOutput({ sobreMi: " " }, { ...input, sobreMi: "" });
+    expect(cv.sobreMi).toBe("Objetivo laboral: Administrativa. Habilidades: Excel");
+    expect(cv.experiencia).toEqual([]);
+    expect(CVSchema.safeParse(cv).success).toBe(true);
+  });
   it.each(["/cv-para-cajero-sin-experiencia", "/cv-atencion-al-cliente-sin-experiencia", "/cv-para-primer-empleo", "/cv-para-estudiantes"])("conserva puesto e intención desde %s", (path) => {
     const params = new URL(getJobCreateHref(path), "https://example.com").searchParams;
     expect(params.get("intent")).toBe("first-job");

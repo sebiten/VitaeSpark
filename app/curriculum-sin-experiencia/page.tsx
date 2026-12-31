@@ -57,6 +57,7 @@ export default function CurriculumSinExperienciaPage() {
       sections={[
         {
           title: "Ejemplo completo de CV: auxiliar de oficina — perfil inicial",
+          exampleRole: "Auxiliar administrativo/a",
           paragraphs: [
             "Modelo ficticio para adaptar. Reemplaza los campos entre corchetes y conserva solo actividades, formación y habilidades reales. Elimina cualquier sección que no corresponda.",
             "[Nombre y apellido] · Auxiliar de oficina — perfil inicial · [Ciudad] · [Teléfono] · [Correo profesional].",

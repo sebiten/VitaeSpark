@@ -3,6 +3,9 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it, vi } from "vitest";
 import { MarketingPage } from "../components/seo/MarketingPage";
 import MiningPage from "../app/cv-para-mineria/page";
+import CleaningPage from "../app/cv-para-limpieza/page";
+import StockPage from "../app/cv-para-repositor/page";
+import { getCvFormContext } from "@/lib/cv-form-context";
 import ReceptionPage from "../app/cv-para-recepcionista/page";
 import FirstReceptionPage from "../app/cv-para-recepcionista-sin-experiencia/page";
 import AtsComparison from "../app/comparar/cv-ats-vs-cv-convencional/page";
@@ -60,12 +63,31 @@ function render(page: ReturnType<typeof MiningPage>, prioritizeExample: boolean)
 }
 
 describe("professional SEO examples", () => {
+  it.each([
+    [MiningPage, "Ayudante de mina", "operative-ats", "Preparé herramientas"],
+    [CleaningPage, "Personal de limpieza de oficinas", "elegance", "Limpié oficinas"],
+    [StockPage, "Repositor/a de supermercado", "elegance", "Repuse mercadería"],
+    [SecurityPage, "Vigilador/a", "operative-ats", "Controlé el acceso"],
+  ] as const)("abre el modelo de %s con sugerencias y sin datos ficticios", (Page, role, template, task) => {
+    const page = Page();
+    const root = render(page, Boolean(page.props.prioritizeExample));
+    const link = root.querySelector<HTMLAnchorElement>('article a[href*="personalize_example_"]')!;
+    const url = new URL(link.getAttribute("href")!, "https://vitaespark.com");
+    expect(url.pathname).toBe("/crear");
+    expect(url.searchParams.get("landing_path")).toBe(page.props.path);
+    expect(url.searchParams.get("role")).toBe(role);
+    expect(url.searchParams.get("template")).toBe(template);
+    expect(url.searchParams.has("experiencia")).toBe(false);
+    expect(getCvFormContext(role, "es").taskOptions.join(" ")).toContain(task);
+  });
   it.each([MiningPage, OperatorPage])("muestra los tres perfiles por función sin JavaScript: %s", (Page) => {
     const root = render(Page(), true);
     const examples = root.querySelectorAll('article [aria-label="Ejemplos por puesto"] details');
     expect(examples).toHaveLength(3);
     for (const example of examples) {
       expect(example.querySelector("summary")?.textContent).toBeTruthy();
+      const href = example.querySelector("a")!.getAttribute("href")!;
+      expect(new URL(href, "https://vitaespark.com").searchParams.get("role")).toBe(example.querySelector("summary")!.textContent);
       expect(Array.from(example.querySelectorAll("strong"), el => el.textContent))
         .toEqual(["Perfil profesional", "Experiencia", "Habilidades"]);
     }
@@ -108,7 +130,9 @@ describe("professional SEO examples", () => {
     expect(current.querySelectorAll("h1")).toHaveLength(1);
     expect(current.querySelectorAll("h2")).toHaveLength(previousOrder.querySelectorAll("h2").length);
     const trackedLinks = (root: Element) => Array.from(root.querySelectorAll('a[href*="cta_label="]'))
-      .map(link => ({ href: link.getAttribute("href"), text: link.textContent }));
+      .map(link => ({ href: link.getAttribute("href"), text: link.textContent }))
+      // El botón de personalización se mueve junto con su ejemplo.
+      .sort((a, b) => a.href!.localeCompare(b.href!));
     expect(trackedLinks(current)).toEqual(trackedLinks(previousOrder));
     for (const section of element.props.sections) {
       for (const paragraph of section.paragraphs) {

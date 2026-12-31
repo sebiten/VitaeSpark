@@ -8,6 +8,7 @@ export type FunnelEvent = {
   payment_provider: string | null;
   attempt_id?: string | null;
   step_id?: string | null;
+  cta_label?: string | null;
   stage?: string | null;
   error_code?: string | null;
 };
@@ -96,4 +97,28 @@ export function sessionTimelines(events: FunnelEvent[]) {
   }
   return [...sessions].map(([sessionId, timeline]) => ({ sessionId, events: timeline.sort((a, b) => a.created_at.localeCompare(b.created_at)) }))
     .sort((a, b) => b.events.at(-1)!.created_at.localeCompare(a.events.at(-1)!.created_at));
+}
+
+// Una entrada por sesión desde el cambio de formulario, sin mezclar la versión anterior.
+export function creatorProgress(timelines: ReturnType<typeof sessionTimelines>) {
+  const totals = { entered: 0, started: 0, role: 0, deferred: 0, submitted: 0, generated: 0, failed: 0 };
+  for (const { events } of timelines) {
+    const entry = events.find(e => e.event_name === "creator_entered" && e.cta_label === "creator_role_first");
+    if (!entry) continue;
+    totals.entered++;
+    const after = events.filter(e => e.created_at >= entry.created_at);
+    const role = after.find(e => e.event_name === "form_step_completed" && e.step_id === "basic");
+    // El registro de inicio y el de puesto pueden llegar en distinto orden al pulsar Continuar.
+    if (role || after.some(e => e.event_name === "form_started")) totals.started++;
+    if (!role) continue;
+    totals.role++;
+    if (role.cta_label === "role_deferred_details") totals.deferred++;
+    const submit = after.find(e => e.event_name === "form_step_completed" && e.step_id === "experience" && e.created_at >= role.created_at);
+    if (!submit) continue;
+    totals.submitted++;
+    const outcome = after.filter(e => e.created_at >= submit.created_at);
+    if (outcome.some(e => e.event_name === "cv_generated")) totals.generated++;
+    else if (outcome.some(e => e.event_name === "generation_failed")) totals.failed++;
+  }
+  return totals;
 }

@@ -1,4 +1,5 @@
 type CvGenerationFallback = {
+  language?: "es" | "en";
   experienceMode?: "with-experience" | "no-experience";
   nombre: string;
   puesto: string;
@@ -99,7 +100,10 @@ export function normalizeCvGenerationOutput(
   return {
     nombre: text(result.nombre, fallback.nombre, 120),
     puesto: text(result.puesto, fallback.puesto, 140),
-    sobreMi: text(result.sobreMi, fallback.sobreMi, 900),
+    sobreMi: text(result.sobreMi, "", 900) || text(fallback.sobreMi, "", 900) ||
+      text(fallback.language === "en"
+        ? `Target role: ${fallback.puesto}. Skills: ${fallback.habilidades}`
+        : `Objetivo laboral: ${fallback.puesto}. Habilidades: ${fallback.habilidades}`, "", 900),
     contacto: textList(result.contacto, fallback.contacto, 8, 240),
     experiencia: normalizeExperience(result.experiencia, fallback),
     formacion: fallback.formacion?.trim() ? normalizeEducation(result.formacion, fallback.formacion) : [],

@@ -79,6 +79,7 @@ export default function CvCallCenterPage() {
         },
         {
           title: "Ejemplo completo de CV: operador de atención telefónica",
+          exampleRole: "Operador/a de call center",
           paragraphs: [
             "Modelo ficticio para adaptar. Reemplaza los campos entre corchetes y conserva solo actividades, formación y habilidades reales. Elimina cualquier sección que no corresponda.",
             "[Nombre y apellido] · Operador de atención telefónica · [Ciudad] · [Teléfono] · [Correo profesional].",

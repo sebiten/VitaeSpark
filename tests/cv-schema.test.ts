@@ -27,12 +27,12 @@ describe("GenerateCVInputSchema", () => {
     expect(result.informacionAdicional).toBe("");
   });
 
-  it("rechaza sobreMi demasiado corto", () => {
+  it.each([undefined, "", "Muy corto"])("acepta perfil automático o notas breves (%s)", (sobreMi) => {
     const result = GenerateCVInputSchema.safeParse({
       nombre: "Juan Perez",
       puesto: "Desarrollador",
       contacto: "juan@example.com",
-      sobreMi: "Muy corto",
+      sobreMi,
       experiencia:
         "Trabaje en equipos de producto construyendo interfaces y flujos internos.",
       formacion: "Tecnicatura en programacion.",
@@ -40,7 +40,8 @@ describe("GenerateCVInputSchema", () => {
       idiomas: "Español",
     });
 
-    expect(result.success).toBe(false);
+    expect(result.success).toBe(true);
+    if (result.success) expect(result.data.sobreMi).toBe(sobreMi ?? "");
   });
 
   it("permite omitir formacion e idiomas", () => {

@@ -64,6 +64,7 @@ export default function CvParaAdministrativoSinExperienciaPage() {
       sections={[
         {
           title: "Ejemplo de CV de auxiliar administrativo sin experiencia",
+          exampleRole: "Administrativo/a",
           paragraphs: [
             "Reemplazá los campos entre corchetes. Adaptá el proyecto a una actividad tuya y conservá solo las herramientas que hayas usado.",
             "[Nombre y apellido] · Auxiliar administrativo · [Ciudad] · [Teléfono] · [Correo]",

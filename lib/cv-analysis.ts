@@ -1,3 +1,5 @@
+import type { CV, DatosCVFormulario } from "./types/cv";
+
 export const CV_ANALYZER_PATH = "/herramientas/analizador-cv";
 export const MAX_CV_LENGTH = 30000;
 export const MAX_CV_BYTES = 5 * 1024 * 1024;
@@ -30,15 +32,59 @@ function getSections(text: string) {
   return sections;
 }
 
-const ignore = new Set(("para con por una unos unas del los las que como sin entre sobre esta este ser sus mas muy buscamos busca empresa trabajo puesto oportunidad persona equipo nuestra nuestro experiencia tener ideal realizar tareas excluyente requisitos ofrecemos conocimientos manejo habilidades anos deseable laboral perfil capacidad debe contar necesita requiere estamos incorporar candidato responsable disponibilidad").split(" "));
+const ignore = new Set(`para con por una unos unas del los las que como sin entre sobre esta este ser sus mas muy
+  buscamos busca empresa trabajo puesto oportunidad persona equipo nuestra nuestro experiencia tener ideal realizar tareas
+  excluyente requisitos ofrecemos conocimientos manejo habilidades anos deseable laboral perfil capacidad debe contar
+  necesita requiere estamos incorporar candidato responsable disponibilidad funciones principales valoramos importante
+  personas sector trabajar excluyentes deseables orientado orientada parte sera
+  with your work have skills experience will must this that looking team required requirements role join years ability
+  strong from responsibilities about company candidate plus should`.split(/\s+/));
+
+export const MAX_VACANCY_LENGTH = 4500;
+export const MAX_VACANCY_TERMS = 10;
+const withoutLinks = (text: string) => text.replace(/(?:https?:\/\/|www\.)\S+|\S+@\S+/gi, " ");
+
+export function compareVacancy(text: string, vacancy: string) {
+  if (!vacancy.trim()) return { matched: [], missing: [] };
+  const tokens = new Set(words(withoutLinks(text)));
+  const shortTerm = /^(?:sql|sap|crm|erp|aws|cad|c\+\+|c#|pbi|seo|ux|ui|ia|ai|bi|git|php|api|css|b2b|b2c)$/;
+  const terms = [...new Set(words(withoutLinks(vacancy.slice(0, MAX_VACANCY_LENGTH))).filter(term =>
+    (term.length > 3 || shortTerm.test(term)) && term.length <= 40 && !ignore.has(term) && !/^\d+$/.test(term)
+  ))];
+  const missing = terms.filter(t => !tokens.has(t)).slice(0, MAX_VACANCY_TERMS);
+  const matched = terms.filter(t => tokens.has(t)).slice(0, MAX_VACANCY_TERMS);
+  return { matched, missing };
+}
+
+// El puesto deseado, los datos personales y el texto omitido no son antecedentes.
+export function compareDraft(data: DatosCVFormulario, vacancy = data.vacancy ?? "") {
+  const evidence = [
+    data.sobreMi, data.experienceMode === "no-experience" ? "" : data.experiencia,
+    data.formacion, data.habilidades, data.idiomas,
+  ];
+  return compareVacancy(evidence.join("\n"), vacancy);
+}
+
+export function comparePreview(cv: CV, vacancy: string) {
+  return compareVacancy([
+    cv.sobreMi, ...cv.habilidades, ...cv.idiomas,
+    ...cv.experiencia.flatMap(item => [item.cargo, item.empresa, ...item.logros]),
+    ...cv.formacion.flatMap(item => [item.titulo, item.institucion]),
+  ].join("\n"), vacancy);
+}
+
+export function prioritizeMatches(items: string[], terms: string[]) {
+  if (!terms.length) return items;
+  const priorities = new Set(terms);
+  const score = (item: string) => [...new Set(words(item))].filter(word => priorities.has(word)).length;
+  return [...items].sort((a, b) => score(b) - score(a));
+}
 
 export function analyzeCv(text: string, role: string, vacancy: string) {
   const sections = getSections(text);
   const tokens = new Set(words(text));
   const target = [...new Set(words(role).filter(t => !ignore.has(t) && t.length > 1 && !["de", "en", "al", "la", "el", "un"].includes(t)))];
-  const terms = [...new Set(words(vacancy).filter(t => (t.length > 3 || /^(?:sql|sap|crm|erp|aws|cad|c\+\+|c#|pbi|seo|ux|ui|ia)$/.test(t)) && !ignore.has(t) && !/^\d+$/.test(t)))];
-  const missing = terms.filter(t => !tokens.has(t)).slice(0, 10);
-  const matched = terms.filter(t => tokens.has(t)).slice(0, 10);
+  const { matched, missing } = compareVacancy(text, vacancy);
   const experience = normalize(sections.experiencia ?? "");
   const hasAction = /\b(?:atendi|atiendo|atender|analice|ejecute|organizo|realizo|gestiono|operacion|coordine|gestione|registre|implemente|desarrolle|organice|prepare|realice|mejore|reduje|aumente|lidere|colabore|controle|resolvi|disene|asesore|vendi|administre|opere|automatice|planifique|elabore|actualice|atencion|gestion|coordinacion|control|desarrollo|mantenimiento|preparacion|organizacion|implementacion)\b/.test(experience);
   const checks: { title: string; ok: boolean; detail: string }[] = [];

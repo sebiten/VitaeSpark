@@ -74,6 +74,7 @@ export default function CvParaSeguridadPage() {
         },
         {
           title: "Ejemplo completo de CV: vigilador/a",
+          exampleRole: "Vigilador/a",
           paragraphs: [
             "Modelo ficticio para adaptar. Reemplaza los campos entre corchetes y conserva solo actividades, formación y habilidades reales. Elimina cualquier sección que no corresponda.",
             "[Nombre y apellido] · Vigilador/a · [Ciudad] · [Teléfono] · [Correo profesional].",

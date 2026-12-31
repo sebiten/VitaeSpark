@@ -66,6 +66,7 @@ export default function CvParaCajeroPage() {
       sections={[
         {
           title: "Ejemplo de currículum de cajera de supermercado",
+          exampleRole: "Cajero/a de supermercado",
           paragraphs: [
             "Este ejemplo es ficticio. Puedes adaptar la estructura a un cajero o una cajera, sustituyendo los campos entre corchetes y las tareas por tus datos reales.",
             "[Nombre y apellido] · Cajera de supermercado · [Ciudad] · [Teléfono] · [Correo electrónico].",
@@ -78,6 +79,7 @@ export default function CvParaCajeroPage() {
         },
         {
           title: "Ejemplo de currículum de cajero para tienda o farmacia",
+          exampleRole: "Cajero/a de tienda",
           paragraphs: [
             "Si trabajaste en un comercio más pequeño, no copies tareas de supermercado que no hiciste. Este segundo modelo muestra cómo combinar caja y atención en salón sin presentar la reposición o el arqueo como responsabilidades automáticas.",
             "Perfil profesional: Cajero de tienda con experiencia en cobros en efectivo y tarjeta, emisión de comprobantes y atención presencial. Acostumbrado a consultar disponibilidad de productos y comunicar diferencias de precios al responsable.",

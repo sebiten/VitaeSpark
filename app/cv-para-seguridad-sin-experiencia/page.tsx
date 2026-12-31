@@ -63,6 +63,7 @@ export default function CvParaSeguridadSinExperienciaPage() {
       sections={[
         {
           title: "Ejemplo de hoja de vida de vigilante sin experiencia",
+          exampleRole: "Personal de seguridad",
           paragraphs: [
             "Reemplazá los datos entre corchetes y adaptá las tareas a lo que hiciste. Si no tenés cursos o habilitaciones, omití esas líneas.",
             "[Nombre y apellido] · Vigilante de seguridad · [Ciudad] · [Teléfono] · [Correo]",

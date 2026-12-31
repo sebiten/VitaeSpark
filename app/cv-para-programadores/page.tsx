@@ -56,6 +56,7 @@ export default function CvParaProgramadoresPage() {
       sections={[
         {
           title: "Ejemplo completo de CV: desarrollador frontend",
+          exampleRole: "Desarrollador/a frontend",
           paragraphs: [
             "Modelo ficticio para adaptar. Reemplaza los campos entre corchetes y conserva solo actividades, formación y habilidades reales. Elimina cualquier sección que no corresponda.",
             "[Nombre y apellido] · Desarrollador frontend · [Ciudad] · [Teléfono] · [Correo profesional].",

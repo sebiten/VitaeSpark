@@ -64,6 +64,7 @@ export default function CvParaAtencionAlClientePage() {
       sections={[
         {
           title: "Ejemplo completo de currículum de atención al cliente",
+          exampleRole: "Atención al cliente",
           paragraphs: [
             "Este modelo es ficticio y está pensado para alguien que ya atendió clientes. Sustituye los campos entre corchetes y conserva únicamente tareas y herramientas que hayas utilizado.",
             "[Nombre y apellido] · Atención al cliente · [Ciudad] · [Teléfono] · [Correo electrónico].",

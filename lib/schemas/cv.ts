@@ -1,3 +1,4 @@
+import { MAX_VACANCY_TERMS } from "../cv-analysis";
 import { z } from "zod";
 import { CV_TEMPLATE_IDS } from "../cv-templates";
 
@@ -45,10 +46,12 @@ export const GenerateCVInputSchema = z.object({
   foto_url: optionalPhotoUrl,
   template: TemplateSchema.optional(),
   attribution: LandingAttributionSchema,
-  nombre: boundedText(1, 120),
+  vacancyTerms: z.array(z.string().max(40).regex(/^[a-z0-9]+[+#]*$/)).max(MAX_VACANCY_TERMS).optional(),
+  deferPersonalDetails: z.boolean().optional(),
+  nombre: boundedText(0, 120),
   puesto: boundedText(1, 140),
-  contacto: boundedText(1, 1200),
-  sobreMi: boundedText(10, 1600),
+  contacto: boundedText(0, 1200),
+  sobreMi: z.string().trim().max(1600).optional().default(""),
   experienceMode: z.enum(["with-experience", "no-experience"]).optional().default("with-experience"),
   experiencia: z.string().trim().max(5000).optional().default(""),
   formacion: z.string().trim().max(2400).optional().default(""),
@@ -56,6 +59,13 @@ export const GenerateCVInputSchema = z.object({
   idiomas: z.string().trim().max(600).optional().default(""),
   informacionAdicional: z.string().trim().max(1600).optional().default(""),
 }).superRefine((data, context) => {
+  if (data.deferPersonalDetails) {
+    if (data.nombre || data.contacto) context.addIssue({ code: z.ZodIssueCode.custom, path: ["deferPersonalDetails"], message: "Omití los datos personales en la vista previa" });
+  } else {
+    for (const field of ["nombre", "contacto"] as const) {
+      if (!data[field]) context.addIssue({ code: z.ZodIssueCode.custom, path: [field], message: "Campo obligatorio" });
+    }
+  }
   if (data.experienceMode === "with-experience" && data.experiencia.length < 20) {
     context.addIssue({ code: z.ZodIssueCode.custom, path: ["experiencia"], message: "Describí un antecedente real (al menos 20 caracteres)" });
   }
@@ -95,6 +105,16 @@ export const CVSchema = z.object({
   idiomas: z.array(boundedText(1, 80)).max(8),
   informacionAdicional: z.array(boundedText(1, 240)).max(8),
 });
+
+// Solo para la vista previa local. El pago y el guardado definitivo exigen CVSchema.
+export const CVPreviewSchema = CVSchema.extend({
+  nombre: boundedText(0, 120),
+  contacto: z.array(boundedText(1, 240)).max(8),
+});
+
+export function contactLines(value: string) {
+  return value.split(/\r?\n/).map(line => line.trim()).filter(Boolean);
+}
 
 export const CreatePaymentSchema = z.object({
   purchaseKey: z.string().uuid().optional(),

@@ -56,6 +56,7 @@ export default function CvParaPrimerEmpleoPage() {
       sections={[
         {
           title: "Ejemplo completo de CV: asistente de comercio — primer empleo",
+          exampleRole: "Asistente de comercio",
           paragraphs: [
             "Modelo ficticio para adaptar. Reemplaza los campos entre corchetes y conserva solo actividades, formación y habilidades reales. Elimina cualquier sección que no corresponda.",
             "[Nombre y apellido] · Asistente de comercio — primer empleo · [Ciudad] · [Teléfono] · [Correo profesional].",

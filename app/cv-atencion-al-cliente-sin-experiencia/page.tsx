@@ -1,4 +1,5 @@
 import { MarketingPage } from "@/components/seo/MarketingPage";
+import { PersonalizeExample } from "@/components/seo/PersonalizeExample";
 import { buildMetadata } from "@/lib/seo";
 import { CopyCvExample } from "./CopyCvExample";
 
@@ -68,6 +69,7 @@ function CustomerServiceExamples() {
             ))}
           </div>
           <CopyCvExample channel={channel} text={text} />
+          <PersonalizeExample path="/cv-atencion-al-cliente-sin-experiencia" role={channel === "chat" ? "Atención al cliente por chat" : "Atención al cliente en mostrador"} variant={channel} />
         </div>
       </details>
     );

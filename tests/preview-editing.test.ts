@@ -4,6 +4,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import CVForm from "@/components/pdf/CVForm";
 import { CREATE_DRAFT_KEY, parseStoredCreateDraft } from "@/lib/create-flow-state";
 import { previewDraft } from "./fixtures/preview-cv";
+import { CreatePaymentSchema } from "@/lib/schemas/cv";
 
 vi.mock("next/dynamic", () => ({ default: (load: Parameters<typeof lazy>[0]) => {
   const Component = lazy(async () => { const result = await load(); return typeof result === "function" ? { default: result } : result; });
@@ -13,6 +14,7 @@ vi.mock("@vercel/analytics", () => ({ track: vi.fn() }));
 vi.mock("@/lib/analytics-events", () => ({ recordAnalyticsEvent: vi.fn(), recordGaFunnelEvent: vi.fn() }));
 vi.mock("@/components/ConversionProof", () => ({ ConversionProof: () => null }));
 vi.mock("@/components/pdf/PDFViewerPane", () => ({ default: ({ cv, template }: { cv: { sobreMi: string }; template: string }) => h("output", { "data-preview": template }, cv.sobreMi) }));
+vi.mock("@/components/pdf/MobilePdfPreview", () => ({ default: ({ cv }: { cv: typeof previewDraft.generatedCv }) => h("output", { "data-mobile-pdf": true }, cv.sobreMi) }));
 vi.mock("@/components/CVFormStep", () => ({ default: () => { throw new Error("El generador no debe montarse para editar"); } }));
 vi.mock("@/utils/supabase/client", () => ({ createClient: () => ({ auth: {
   getSession: async () => ({ data: { session: null } }),
@@ -63,6 +65,38 @@ beforeEach(() => {
 afterEach(async () => { if(root) await act(async () => root.unmount()); host.remove(); vi.unstubAllGlobals(); });
 
 describe("edición del preview sin regenerar", () => {
+  it("restaura un CV sin contacto y exige completarlo antes de habilitar el pago", async () => {
+    const incomplete = { ...previewDraft.generatedCv, nombre: "", contacto: [] };
+    sessionStorage.setItem(CREATE_DRAFT_KEY, JSON.stringify({ ...previewDraft, generatedCv: incomplete }));
+    expect(CreatePaymentSchema.safeParse({cvData: incomplete, template: "elegance"}).success).toBe(false);
+    await mount();
+    expect(host.querySelector("#preview-name")).toBeTruthy();
+    expect(host.textContent).not.toContain("Pagar y desbloquear PDF");
+    host.querySelector<HTMLInputElement>("#preview-name")!.value = "Ana Prueba";
+    host.querySelector<HTMLTextAreaElement>("#preview-contact")!.value = "  prueba@example.org\n\n Salta ";
+    await click("Actualizar vista previa");
+    const cv = parseStoredCreateDraft(sessionStorage.getItem(CREATE_DRAFT_KEY))!.generatedCv;
+    expect(cv).toMatchObject({ nombre: "Ana Prueba", contacto: ["prueba@example.org", "Salta"] });
+    expect(CreatePaymentSchema.safeParse({cvData: cv, template: "elegance"}).success).toBe(true);
+    expect(host.textContent).toContain("Pagar y desbloquear PDF");
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
+  it("en táctil muestra el CV completo en la página y carga el visor PDF solo al pedirlo", async () => {
+    vi.stubGlobal("matchMedia", vi.fn(() => ({ matches: false, addEventListener: vi.fn(), removeEventListener: vi.fn() })));
+    await mount();
+    const region = host.querySelector('[aria-label="Vista previa del CV"]');
+    expect(region?.querySelector("article")?.textContent).toContain("Español");
+    expect(region?.hasAttribute("tabindex")).toBe(false);
+    expect(region?.className).not.toMatch(/overflow-(y-)?(auto|scroll)/);
+    expect(host.querySelector('[data-checkout-offer] a[href="#checkout-panel"]')).toBeTruthy();
+    expect(host.querySelector("#checkout-panel")).toBeTruthy();
+    expect(document.querySelector("[data-preview], [data-mobile-pdf]")).toBeNull();
+
+    await click("Ver diseño PDF");
+    expect(document.querySelector('[role="dialog"] [data-mobile-pdf]')?.textContent).toBe(previewDraft.generatedCv.sobreMi);
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
+
   it("la barra móvil inicia el checkout de invitado sin cobrar antes de indicar el correo", async () => {
     sessionStorage.removeItem("vitaespark_guest_checkout_email");
     await mount({ currentUser: null });

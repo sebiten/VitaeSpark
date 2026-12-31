@@ -20,34 +20,23 @@ import {
   prepareGuestPhoto,
   preparePhotoBlob,
 } from "@/lib/guest-photo";
-import { getCvFormContext } from "@/lib/cv-form-context";
+import { compareDraft, MAX_VACANCY_LENGTH } from "@/lib/cv-analysis";
+import { contactLines, CVPreviewSchema } from "@/lib/schemas/cv";
 import CVFormWizard from "./CVFormWizard";
 
 const createSchema = (language: AppLanguage) =>
   z.object({
     foto_url: z.string().url().optional(),
-    nombre: z
-      .string().trim().max(120)
-      .min(1, language === "en" ? "Name is required" : "El nombre es obligatorio"),
+    nombre: z.string().trim().max(120),
     puesto: z
       .string().trim().max(140)
       .min(1, language === "en" ? "Target role is required" : "El puesto es obligatorio"),
     contacto: z
       .string().trim().max(1200)
-      .min(
-        1,
-        language === "en"
-          ? "Contact information is required"
-          : "La información de contacto es obligatoria",
-      ),
-    sobreMi: z
-      .string().trim().max(1600)
-      .min(
-        10,
-        language === "en"
-          ? "Add a short professional summary"
-          : "Contá brevemente quién sos y qué puesto buscás",
-      ),
+      .refine(value => CVPreviewSchema.shape.contacto.safeParse(contactLines(value)).success,
+        language === "en" ? "Use up to 8 lines of 240 characters each." : "Usá hasta 8 líneas de 240 caracteres cada una."),
+    vacancy: z.string().max(MAX_VACANCY_LENGTH).optional(),
+    sobreMi: z.string().trim().max(1600),
     experienceMode: z.enum(["with-experience", "no-experience"]).optional(),
     experiencia: z.string().max(5000),
     formacion: z.string().max(2400),
@@ -67,46 +56,19 @@ const createSchema = (language: AppLanguage) =>
 
 const formCopy = {
   es: {
-    badge: "Datos para tu CV",
-    title: "Completalo simple. La IA lo ordena después.",
-    description:
-      "Escribí con tus palabras: trabajos, estudios, herramientas y contacto. No hace falta que suene perfecto en esta etapa.",
-    currentTemplate: "Plantilla actual",
     changeTemplate: "Cambiar plantilla",
     clear: "Limpiar",
-    basicTitle: "Datos básicos",
-    basicDescription: "Empezá por el puesto que buscás. Podés cambiar el diseño antes de pagar.",
+    basicDescription: "Elegí un puesto o escribí el tuyo. Te vamos a sugerir tareas y habilidades para tu CV.",
     fullName: "Nombre completo",
     fullNamePlaceholder: "Ej: Sebastián López",
     role: "¿Qué puesto buscás?",
-    rolePlaceholder: "Ej: Desarrollador web junior",
     contact: "Contacto",
-    contactPlaceholder:
-      "Salta, Argentina\nsebastian@email.com\n+54 9 ...\nLinkedIn o GitHub si corresponde",
+    contactPlaceholder: "Correo o teléfono\nCiudad (opcional)",
     photo: "Foto opcional",
     uploadImage: "Subir imagen",
-    photoUnavailableTitle: "Esta plantilla no usa foto",
-    photoUnavailableText:
-      "Su estructura prioriza el contenido. Si querés incluir foto, elegí Elegancia, Azul, Púrpura o Verde.",
-    summaryTitle: "Perfil profesional",
-    summaryDescription: "Una base corta para que la IA construya un perfil claro.",
-    summaryPlaceholder:
-      "Ej: Soy estudiante de programación, desarrollo proyectos web propios y busco mi primera experiencia como desarrollador junior.",
     experienceTitle: "Experiencia o proyectos",
-    experienceDescription:
-      "Incluí empleos, prácticas, proyectos o trabajos informales. Separá cada experiencia con una línea en blanco.",
-    experiencePlaceholder:
-      "Desarrollador web, 2024-Actualidad, proyectos propios, Salta\nCreé apps con login, base de datos, pagos, panel admin y generación de PDF.\n\nVendedor, 2021-2023, Tienda XYZ, Salta\nAtención al cliente, caja, reposición y control de stock.",
     educationTitle: "Estudios",
-    educationDescription:
-      "Incluí carrera, cursos o formación autodidacta si aportan al puesto. Este paso es opcional.",
-    educationPlaceholder:
-      "Programación / Desarrollo de Software, 2025-Actualidad, Universidad Nacional de Salta\n\nDesarrollo Web Full Stack, 2023-Actualidad, formación autodidacta, online",
-    skillsTitle: "Habilidades, idiomas y extras",
-    skillsDescription:
-      "Agregá habilidades concretas. Idiomas y datos adicionales son opcionales.",
     skills: "Habilidades",
-    skillsPlaceholder: "Ej: Excel, ventas, atención al cliente, Next.js, Supabase",
     languages: "Idiomas",
     languagesPlaceholder: "Español nativo\nInglés B2",
     additional: "Información adicional",
@@ -114,13 +76,10 @@ const formCopy = {
       "Ej: portfolio, certificaciones, disponibilidad, licencia de conducir o enlaces importantes.",
     generate: "Generar CV",
     generating: "Generando CV...",
-    success: "CV generado correctamente.",
     imageSuccess: "Foto cargada correctamente.",
     imageTypeError: "Subi una foto JPG, PNG o WebP.",
     imageSizeError: "La foto debe pesar menos de 3 MB.",
     imageError: "No se pudo subir la foto. Intenta con otra imagen.",
-    photoAuthRequired:
-      "Inicia sesión para subir la foto. Tus datos quedarán guardados.",
     photoLocalSuccess:
       "Foto lista. Queda guardada temporalmente en este navegador.",
     photoLocalError:
@@ -138,43 +97,19 @@ const formCopy = {
     unknownError: "Error desconocido",
   },
   en: {
-    badge: "Resume details",
-    title: "Keep it simple. AI will organize it next.",
-    description:
-      "Write in your own words: jobs, education, tools and contact details. It does not need to sound perfect yet.",
-    currentTemplate: "Current template",
     changeTemplate: "Change template",
     clear: "Clear",
-    basicTitle: "Basic details",
-    basicDescription: "Start with the job you want. You can change the design before paying.",
+    basicDescription: "Pick a role or type your own. We'll suggest tasks and skills for your resume.",
     fullName: "Full name",
     fullNamePlaceholder: "Example: Sebastian Lopez",
     role: "Target role",
-    rolePlaceholder: "Example: Junior web developer",
     contact: "Contact",
-    contactPlaceholder:
-      "Austin, TX\nsebastian@email.com\n+1 ...\nLinkedIn or GitHub if relevant",
+    contactPlaceholder: "Email or phone\nCity (optional)",
     photo: "Optional photo",
     uploadImage: "Upload image",
-    photoUnavailableTitle: "This template does not use a photo",
-    photoUnavailableText:
-      "Its structure prioritizes content. For a photo, choose Elegant, Blue, Purple or Green.",
-    summaryTitle: "Professional summary",
-    summaryDescription: "A short base so AI can build a clear summary.",
-    summaryPlaceholder:
-      "Example: I build web projects with React and Next.js and I am looking for a junior developer role.",
     experienceTitle: "Work experience",
-    experienceDescription: "Separate each job or project with a blank line.",
-    experiencePlaceholder:
-      "Web Developer, 2024-Present, freelance projects, Remote\nBuilt apps with login, database, payments, admin panels and PDF generation.\n\nSales Associate, 2021-2023, Retail Store, Austin\nCustomer service, checkout, restocking and inventory control.",
     educationTitle: "Education",
-    educationDescription: "Include program, institution, dates and city if available.",
-    educationPlaceholder:
-      "Software Development, 2025-Present, Online\n\nFull Stack Web Development, 2023-Present, self-directed learning and projects",
-    skillsTitle: "Skills, languages and extras",
-    skillsDescription: "Simple lists. AI will normalize and organize them.",
     skills: "Skills",
-    skillsPlaceholder: "Example: Excel, sales, customer service, Next.js, Supabase",
     languages: "Languages",
     languagesPlaceholder: "English native\nSpanish B2",
     additional: "Additional information",
@@ -182,13 +117,10 @@ const formCopy = {
       "Example: portfolio, certifications, availability, driver's license or important links.",
     generate: "Generate resume",
     generating: "Generating resume...",
-    success: "Resume generated successfully.",
     imageSuccess: "Photo uploaded successfully.",
     imageTypeError: "Upload a JPG, PNG or WebP photo.",
     imageSizeError: "The photo must be smaller than 3 MB.",
     imageError: "Could not upload the photo. Try another image.",
-    photoAuthRequired:
-      "Sign in to upload the photo. Your details will remain saved.",
     photoLocalSuccess:
       "Photo ready. It is temporarily stored only in this browser.",
     photoLocalError:
@@ -263,6 +195,7 @@ export default function CVFormStep({
         nombre: value.nombre ?? "",
         puesto: value.puesto ?? "",
         contacto: value.contacto ?? "",
+        vacancy: value.vacancy ?? "",
         sobreMi: value.sobreMi ?? "",
         experiencia: value.experiencia ?? "",
         experienceMode: value.experienceMode ?? "with-experience",
@@ -385,11 +318,17 @@ export default function CVFormStep({
       const attribution = getLandingAttribution();
       track("CV Generation Started", { template, language, ...attribution });
 
+      const { vacancy, ...candidate } = data;
+      const { matched } = compareDraft(candidate, vacancy);
       const response = await fetch("/api/generate-cv", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          ...data,
+          ...candidate,
+          deferPersonalDetails: true,
+          nombre: "",
+          contacto: "",
+          vacancyTerms: matched.length ? matched : undefined,
           experienceMode: data.experienceMode ?? "with-experience",
           experiencia: data.experienceMode === "no-experience" ? "" : data.experiencia,
           template,
@@ -430,15 +369,12 @@ export default function CVFormStep({
       }
 
       const json = (await response.json()) as RespuestaCV;
-      onGenerated(
-        fotoUrl
-          ? {
-              ...json.cv,
-              foto_url: fotoUrl,
-            }
-          : json.cv,
-      );
-      toast.success(copy.success);
+      onGenerated({
+        ...json.cv,
+        nombre: data.nombre,
+        contacto: contactLines(data.contacto),
+        ...(fotoUrl && { foto_url: fotoUrl }),
+      });
     } catch (submitError) {
       if (!failureTracked) {
         recordAnalyticsEvent({ event_name: "generation_failed", stage: "generation", template, language, error_code: "generation_network_error" });
@@ -489,6 +425,7 @@ export default function CVFormStep({
       nombre: "",
       puesto: "",
       contacto: "",
+      vacancy: "",
       sobreMi: "",
       experiencia: "",
       experienceMode: "with-experience",
@@ -538,7 +475,6 @@ export default function CVFormStep({
     <CVFormWizard
       copy={{
         ...copy,
-        ...getCvFormContext(form.watch("puesto"), language, form.watch("experienceMode") === "no-experience"),
         basicDescription: startHint ?? copy.basicDescription,
       }}
       language={language}
@@ -560,10 +496,7 @@ export default function CVFormStep({
 
 const invalidFieldsByStep: Array<Array<keyof DatosCVFormulario>> = [
   ["nombre", "puesto", "contacto"],
-  ["sobreMi"],
-  ["experiencia"],
-  ["formacion"],
-  ["habilidades", "idiomas", "informacionAdicional"],
+  ["sobreMi", "experienceMode", "experiencia", "formacion", "habilidades", "idiomas", "informacionAdicional"],
 ];
 
 function getInvalidStepIndex(errors: FieldErrors<DatosCVFormulario>) {

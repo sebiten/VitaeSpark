@@ -3,6 +3,7 @@
 import dynamic from "next/dynamic";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { track } from "@vercel/analytics";
+import { comparePreview } from "@/lib/cv-analysis";
 import { toast } from "sonner";
 import { Tabs, TabsContent } from "@/components/ui/tabs";
 import type { DatosCVFormulario, RespuestaCV } from "@/lib/types/cv";
@@ -81,6 +82,7 @@ const createEmptyDraft = (): DatosCVFormulario => ({
   nombre: "",
   puesto: "",
   contacto: "",
+  vacancy: "",
   sobreMi: "",
   experiencia: "",
   experienceMode: "with-experience",
@@ -94,6 +96,7 @@ const draftFieldNames: Array<keyof DatosCVFormulario> = [
   "nombre",
   "puesto",
   "contacto",
+  "vacancy",
   "sobreMi",
   "experiencia",
   "formacion",
@@ -101,6 +104,24 @@ const draftFieldNames: Array<keyof DatosCVFormulario> = [
   "idiomas",
   "informacionAdicional",
 ];
+
+function VacancyReview({ cv, vacancy, en }: { cv: RespuestaCV["cv"]; vacancy: string; en: boolean }) {
+  const { matched, missing } = comparePreview(cv, vacancy);
+  return (
+    <details className="mx-auto max-w-3xl break-words rounded-2xl border border-violet-300/20 bg-violet-400/[0.06] px-4 text-sm">
+      <summary className="cursor-pointer py-3 font-medium text-[#D8CAFF]">
+        {en ? "Compare this resume with the posting" : "Comparar este CV con el aviso"}
+      </summary>
+      <div className="space-y-2 pb-4 leading-6">
+        <p className="text-emerald-200">{en ? "In this resume" : "En este CV"} · {matched.join(", ") || (en ? "No exact matches" : "Sin coincidencias exactas")}</p>
+        {missing.length > 0 && <p className="text-amber-200">{en ? "To review" : "Para revisar"} · {missing.join(", ")}</p>}
+        <p className="text-white/70">{en
+          ? "Up to 10 exact terms per group. Review the wording and edit your resume before paying."
+          : "Hasta 10 palabras por grupo. Revisá el contexto y editá el CV antes de pagar si hace falta."}</p>
+      </div>
+    </details>
+  );
+}
 
 function normalizeDraft(data: DatosCVFormulario): DatosCVFormulario {
   return {
@@ -305,7 +326,7 @@ export default function CVForm({
       setResumeAction(null);
       activeTabRef.current = "preview";
 
-      if (isPermanentUser) {
+      if (isPermanentUser && data.nombre && data.contacto.length) {
         window.sessionStorage.removeItem(CREATE_DRAFT_KEY);
       } else {
         writeStoredDraft(null, "preview");
@@ -317,6 +338,7 @@ export default function CVForm({
   );
 
   const handlePreviewSave = (data: RespuestaCV["cv"]) => {
+    draftDataRef.current = { ...draftDataRef.current, nombre: data.nombre, contacto: data.contacto.join("\n") };
     generatedCvRef.current = data;
     setCvData(data);
     writeStoredDraft(null, "preview");
@@ -329,7 +351,7 @@ export default function CVForm({
     writeStoredDraft(null, "preview");
   };
 
-  const handleFormStart = () => {
+  const handleFormStart = useCallback(() => {
     if (formStartedRef.current) return;
     formStartedRef.current = true;
     recordAnalyticsEvent({
@@ -338,10 +360,11 @@ export default function CVForm({
       template: selectedTemplateRef.current,
       ...getLandingAttribution(),
     });
-  };
+  }, [initialLanguage]);
 
   const handleDraftChange = useCallback(
     (data: DatosCVFormulario) => {
+      if (data.puesto && data.puesto !== draftDataRef.current.puesto) handleFormStart();
       draftDataRef.current = normalizeDraft(data);
 
       if (autosaveTimerRef.current) {
@@ -352,7 +375,7 @@ export default function CVForm({
         persistCurrentDraft();
       }, 300);
     },
-    [persistCurrentDraft],
+    [handleFormStart, persistCurrentDraft],
   );
 
   const handlePhotoUrlChange = useCallback(
@@ -638,8 +661,10 @@ export default function CVForm({
       }
 
       pendingCvIdRef.current = storedDraft.pendingCvId ?? null;
-      purchaseKeyRef.current = storedDraft.purchaseKey ?? crypto.randomUUID();
-      if (!storedDraft.purchaseKey) {
+      // Resuming an ungenerated model must not mark it as a protected purchase.
+      purchaseKeyRef.current = storedDraft.purchaseKey ??
+        (storedDraft.generatedCv || storedDraft.pendingCvId ? crypto.randomUUID() : null);
+      if (!storedDraft.purchaseKey && purchaseKeyRef.current) {
         window.sessionStorage.setItem(CREATE_DRAFT_KEY, JSON.stringify({ ...storedDraft, purchaseKey: purchaseKeyRef.current }));
       }
       setPendingCvId(storedDraft.pendingCvId ?? null);
@@ -1020,6 +1045,14 @@ export default function CVForm({
           </TabsContent>
 
           <TabsContent value="preview" className="space-y-6">
+            {cvData && (
+              <p className="text-center text-xs font-medium text-[#C4B5FD]">
+                {initialLanguage === "en" ? "Step 3/3 · Your resume" : "Paso 3/3 · Tu CV"}
+              </p>
+            )}
+            {cvData && !editingPreview && draftDataRef.current.vacancy?.trim() && (
+              <VacancyReview cv={cvData} vacancy={draftDataRef.current.vacancy} en={initialLanguage === "en"} />
+            )}
             {cvData && editingPreview ? (
               <CVPreviewEditor
                 value={cvData}
@@ -1030,6 +1063,7 @@ export default function CVForm({
             ) : cvData ? (
               <CVPreviewStep
                 cvData={cvData}
+                onCompleteDetails={handlePreviewSave}
                 template={selectedTemplate}
                 onBack={() => setEditingPreview(true)}
                 pendingCvId={pendingCvId}

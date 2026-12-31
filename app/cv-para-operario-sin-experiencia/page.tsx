@@ -56,6 +56,7 @@ export default function CvParaOperarioSinExperienciaPage() {
       sections={[
         {
           title: "Ejemplo completo de CV: ayudante de producción — perfil inicial",
+          exampleRole: "Ayudante de producción",
           paragraphs: [
             "Modelo ficticio para adaptar. Reemplaza los campos entre corchetes y conserva solo actividades, formación y habilidades reales. Elimina cualquier sección que no corresponda.",
             "[Nombre y apellido] · Ayudante de producción — perfil inicial · [Ciudad] · [Teléfono] · [Correo profesional].",

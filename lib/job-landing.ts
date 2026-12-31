@@ -39,6 +39,15 @@ const OPERATIVE_ROLES = new Set([
   "minería",
   "operario/a de producción",
   "personal de seguridad",
+  "ayudante de mina",
+  "ayudante de mantenimiento",
+  "operario de planta minera",
+  "operario de envasado",
+  "operario de montaje",
+  "operario de control de calidad",
+  "operario de depósito",
+  "personal de limpieza en campamento minero",
+  "vigilador/a",
 ]);
 
 export function getRecommendedTemplateForRole(role?: string | null): CvTemplateId {
@@ -53,5 +62,13 @@ export function getJobCreateHref(path: string) {
   const params = new URLSearchParams({ intent: firstJob ? "first-job" : "job-specific" });
   const role = getJobRoleForLanding(path);
   if (role) params.set("role", role);
+  return `/crear?${params.toString()}`;
+}
+
+export function getExampleCreateHref(path: string, role: string, firstJob = false) {
+  const params = new URLSearchParams(getJobCreateHref(path).split("?")[1]);
+  if (firstJob) params.set("intent", "first-job");
+  params.set("role", role);
+  params.set("template", getRecommendedTemplateForRole(role));
   return `/crear?${params.toString()}`;
 }

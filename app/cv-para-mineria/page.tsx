@@ -97,6 +97,7 @@ export default function CvParaMineriaPage() {
       sections={[
         {
           title: "Modelo de currículum vitae para minera: ayudante de mina",
+          exampleRole: "Ayudante de mina",
           paragraphs: [
             "Ejemplo ficticio de un ayudante con experiencia industrial que busca ingresar a minería. Reemplaza los campos entre corchetes y conserva solo las tareas y capacitaciones que puedas acreditar.",
             "[Nombre y apellido] · Ayudante operativo para minería · [Ciudad, provincia] · [Teléfono] · [Correo electrónico].",
@@ -113,7 +114,7 @@ export default function CvParaMineriaPage() {
             "Elige el puesto que te interesa y adapta estas tres partes del modelo. Conserva solo las tareas que hayas realizado.",
           ],
           content: (
-            <CvRoleExamples examples={[
+            <CvRoleExamples path="/cv-para-mineria" examples={[
               {
                 role: "Operario de planta minera",
                 profile: "Operario de planta con experiencia en registro de producción y entrega de turno. Acostumbrado a trabajar con partes diarios y comunicar desvíos al supervisor.",

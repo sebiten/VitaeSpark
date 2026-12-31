@@ -2,8 +2,9 @@
 
 import { useRef, useState } from "react";
 import { ArrowRight, Check, CircleAlert, FileText, Loader2, LockKeyhole, ScanText, Sparkles, Upload, X } from "lucide-react";
-import { analyzeCv, CV_ANALYZER_PATH, cvTextError, MAX_CV_LENGTH } from "@/lib/cv-analysis";
+import { analyzeCv, CV_ANALYZER_PATH, cvTextError, MAX_CV_LENGTH, MAX_VACANCY_LENGTH } from "@/lib/cv-analysis";
 import { prepareAnalyzerDraft } from "@/lib/cv-analysis-draft";
+import { vacancyLabels } from "@/lib/vacancy-conversions";
 import { recordAnalyticsEvent } from "@/lib/analytics-events";
 import { setLandingAttribution } from "@/lib/analytics-attribution";
 import { TrackedCtaLink } from "@/components/seo/TrackedCtaLink";
@@ -76,7 +77,10 @@ export default function CvAnalyzer() {
     if (problem) { setError(problem); return; }
     setDemo(sample);
     setReport(sample ? analyzeCv(example, "Recepcionista", "Recepcionista con atención telefónica, agenda y Excel") : analyzeCv(text, role, vacancy));
-    if (!sample) track("tool_result_generated", pages ? "cv_review_pdf" : "cv_review_text");
+    if (!sample) {
+      const label = pages ? "cv_review_pdf" : "cv_review_text";
+      track("tool_result_generated", vacancy.trim() ? vacancyLabels.report : label);
+    }
     setError("");
     requestAnimationFrame(() => {
       panel.current?.focus({ preventScroll: true });
@@ -127,8 +131,8 @@ export default function CvAnalyzer() {
             <input className={field} maxLength={100} value={role} onChange={e => setRole(e.target.value)} placeholder="Ej. Recepcionista" />
           </label>
           <details>
-            <summary className="cursor-pointer text-sm font-medium text-[#C4B5FD]">Comparar con un aviso de empleo</summary>
-            <textarea aria-label="Requisitos del aviso" className={field} rows={4} maxLength={4500} value={vacancy} onChange={e => setVacancy(e.target.value)} placeholder="Pegá los requisitos del aviso para comparar palabras y herramientas." />
+            <summary className="cursor-pointer text-sm font-medium text-[#C4B5FD]">Comparar y adaptar mi CV a una vacante</summary>
+            <textarea aria-label="Requisitos del aviso" className={field} rows={4} maxLength={MAX_VACANCY_LENGTH} value={vacancy} onChange={e => setVacancy(e.target.value)} placeholder="Pegá los requisitos del aviso para comparar palabras y herramientas." />
           </details>
           {error && <p role="alert" className="text-sm text-rose-300">{error}</p>}
           <button type="submit" disabled={reading} className={button + " w-full"}>Analizar mi CV gratis <ArrowRight size={18} /></button>
@@ -162,7 +166,7 @@ export default function CvAnalyzer() {
             </div>}
           </div>
           {demo ? <button type="button" onClick={() => reset(false)} className={button}>Analizar mi propio CV <ArrowRight size={17} /></button> : <>
-            <CreatorAction report={report} role={role} />
+            <CreatorAction report={report} role={role} vacancy={vacancy.trim()} />
             <AiReview />
             <div className="flex flex-wrap justify-between gap-3 text-sm text-[#C4B5FD]">
               <button type="button" onClick={() => { setPaste(true); reset(false); }}>Editar y volver a analizar</button>
@@ -175,37 +179,37 @@ export default function CvAnalyzer() {
   );
 }
 
-function CreatorAction({ report, role }: { report: ReturnType<typeof analyzeCv>; role: string }) {
+function CreatorAction({ report, role, vacancy }: { report: ReturnType<typeof analyzeCv>; role: string; vacancy: string }) {
   const [notice, setNotice] = useState("");
   const { sobreMi, experiencia, formacion, habilidades, idiomas } = report.sections;
   const sections = { sobreMi, experiencia, formacion, habilidades, idiomas };
-  const canTransfer = !!role.trim() || Object.values(sections).some(Boolean);
+  const canTransfer = !!vacancy || !!role.trim() || Object.values(sections).some(Boolean);
 
   function transfer() {
     try {
-      if (!prepareAnalyzerDraft(sessionStorage, role, sections)) {
-        setNotice("Ya tenés datos en el creador. Los conservamos para que puedas retomar tu CV.");
+      if (!prepareAnalyzerDraft(sessionStorage, role, sections, vacancy)) {
+        setNotice(vacancy ? "Conservamos tu borrador. Podés pegar el aviso en el paso 2 del creador." : "Ya tenés datos en el creador. Los conservamos para que puedas retomar tu CV.");
         return;
       }
     } catch {
       setNotice("El navegador bloqueó el borrador. Podés abrir el creador y cargar los datos manualmente.");
       return;
     }
-    const attribution = { landing_path: CV_ANALYZER_PATH, cta_label: "cv_review_import", source_type: "tool" as const };
+    const attribution = { landing_path: CV_ANALYZER_PATH, cta_label: vacancy ? vacancyLabels.import : "cv_review_import", source_type: "tool" as const };
     try { setLandingAttribution(attribution); } catch { /* The draft is still available in this tab. */ }
     track("landing_cta_clicked", attribution.cta_label);
     window.location.assign("/crear?" + new URLSearchParams(attribution));
   }
 
   return <section className="space-y-3 rounded-3xl border border-violet-300/20 bg-violet-400/10 p-5">
-    <h2 className="text-xl font-semibold">Armá una versión mejorada</h2>
+    <h2 className="text-xl font-semibold">{vacancy ? "Destacá lo que pide la vacante" : "Armá una versión mejorada"}</h2>
     {canTransfer && !notice ? <>
-      <p className="text-sm leading-6 text-white/75">Al continuar, guardamos en esta pestaña el puesto y las secciones detectadas para que las revises antes de generar el CV.</p>
+      <p className="text-sm leading-6 text-white/75">Al continuar, guardamos en esta pestaña el puesto{vacancy && ", el aviso"} y las secciones detectadas para que las revises antes de generar el CV.</p>
       <details>
         <summary className="cursor-pointer text-sm text-[#C4B5FD]">Ver qué datos se van a copiar</summary>
-        <div className="mt-2 max-h-52 overflow-auto whitespace-pre-wrap break-words text-sm text-white/75">{[role, ...Object.values(sections)].filter(Boolean).join("\n\n")}</div>
+        <div className="mt-2 max-h-52 overflow-auto whitespace-pre-wrap break-words text-sm text-white/75">{[role, ...Object.values(sections), vacancy].filter(Boolean).join("\n\n")}</div>
       </details>
-      <button className={button} type="button" onClick={transfer}>Usar mis datos en el creador <ArrowRight size={17} /></button>
+      <button className={button} type="button" onClick={transfer}>{vacancy ? "Adaptar mi CV a esta vacante" : "Usar mis datos en el creador"} <ArrowRight size={17} /></button>
     </> : <>
       <p className="text-sm text-white/75">{notice || "Cargá tus datos y elegí una plantilla para aplicar las mejoras."}</p>
       <TrackedCtaLink href="/crear" label="Abrir el creador" trackingLabel="cv_review_create" sourcePath={CV_ANALYZER_PATH} sourceType="tool" />

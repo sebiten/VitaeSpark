@@ -1,11 +1,50 @@
 import { describe, expect, it } from "vitest";
-import { matchesConfirmedPayment, reconcileFunnel, sessionProgression, sessionTimelines, type FunnelEvent, type CheckoutAttempt, type ConfirmedPayment } from "../lib/analytics-funnel";
+import { creatorProgress, matchesConfirmedPayment, reconcileFunnel, sessionProgression, sessionTimelines, type FunnelEvent, type CheckoutAttempt, type ConfirmedPayment } from "../lib/analytics-funnel";
 import { analyticsDiagnosticSchema, isGuestAnalyticsEvent, ANALYTICS_EVENT_LABELS } from "../lib/analytics-diagnostics";
 import { isCommercialPath } from "../lib/analytics-pages";
+import { generationLabels, vacancyConversions, vacancyLabels } from "../lib/vacancy-conversions";
 
 const event = (name: string, extra: Partial<FunnelEvent> = {}): FunnelEvent => ({ id: name, event_name: name, created_at: "2026-10-01T10:00:00Z", session_id: "session-1", cv_id: "cv-1", payment_id: null, payment_provider: "paypal", ...extra });
 const attempt: CheckoutAttempt = { id: "attempt-1", cv_id: "cv-1", profile_id: "guest-1", provider: "paypal", provider_checkout_id: "order-1", status: "pending", created_at: "2026-10-01T10:00:00Z", attribution: { session_id: "session-1" } };
 const payment: ConfirmedPayment = { id: "payment-row-1", cv_id: "cv-1", payment_id: "capture-1", status: "approved", payment_method: "paypal", payment_type: "paypal" };
+
+describe("conversión por vacante", () => {
+  const submit = (mode: keyof typeof generationLabels, session_id = "session-1") => ({
+    ...event("form_step_completed", { id: mode + session_id, session_id, step_id: "experience" }),
+    cta_label: generationLabels[mode],
+  });
+  const completion = event("payment_completed", { payment_id: payment.payment_id, attempt_id: attempt.id });
+  const flow = [submit("tailored"), event("cv_generated"), event("preview_viewed"), event("payment_clicked"),
+    event("payment_started", { attempt_id: attempt.id }), completion];
+  it("sigue el informe hasta el envío con aviso, sin duplicar usuarios ni mezclar sesiones", () => {
+    const report = { ...event("tool_result_generated"), cta_label: vacancyLabels.report };
+    const imported = { ...event("landing_cta_clicked"), cta_label: vacancyLabels.import };
+    const result = vacancyConversions([
+      ...flow, report, report, imported, imported, { ...report, session_id: "b" },
+      { ...imported, session_id: "b", created_at: "2026-09-30T10:00:00Z" },
+      { ...report, session_id: "c" }, { ...imported, session_id: "c" }, submit("general", "c"),
+    ], [payment]);
+    expect(result.analyzer).toEqual({ reports: 3, imports: 2, submitted: 1 });
+  });
+  it("cuenta una vez por sesión y requiere un pago aprobado del mismo checkout", () => {
+    const { rows } = vacancyConversions([...flow, ...flow], [payment]);
+    expect(rows[0]).toMatchObject({ mode: "tailored", submitted: 1, generated: 1, previewed: 1, clicked: 1, checkout: 1, paid: 1 });
+    expect(vacancyConversions(flow, [{...payment, status: "pending"}]).rows[0].paid).toBe(0);
+    expect(vacancyConversions([...flow.slice(0, -1), {...completion, attempt_id: "other"}], [payment]).rows[0].paid).toBe(0);
+  });
+  it("excluye sesiones mixtas, eventos previos y envíos antiguos sin etiqueta", () => {
+    const result = vacancyConversions([
+      ...flow, submit("general"), submit("unmatched", "b"), submit("general", "c"),
+      event("form_step_completed", {session_id: "older", step_id: "experience"}),
+      event("cv_generated", {session_id: "c", created_at: "2026-09-30T10:00:00Z"}),
+      event("preview_viewed", {session_id: "c"}),
+    ], [payment]);
+    expect(result.mixed).toBe(1);
+    expect(result.rows.map(row => [row.mode, row.submitted, row.generated, row.previewed])).toEqual([
+      ["tailored", 0, 0, 0], ["general", 1, 0, 0], ["unmatched", 1, 0, 0],
+    ]);
+  });
+});
 
 describe("conciliación mínima", () => {
   it("rechaza IDs nulos y CV equivocado, pero permite proveedor ausente en historial", () => {
@@ -34,6 +73,17 @@ describe("conciliación mínima", () => {
 });
 
 describe("recorrido por sesión", () => {
+  it("separa la versión nueva, deduplica reintentos y distingue errores de falta de avance", () => {
+    const entry = event("creator_entered", {cta_label: "creator_role_first"});
+    const role = event("form_step_completed", {step_id: "basic", cta_label: "role_deferred_details"});
+    const submit = event("form_step_completed", {step_id: "experience"});
+    const flow = [entry, role, submit, event("generation_failed")];
+    expect(creatorProgress(sessionTimelines([
+      ...flow, ...flow, event("cv_generated"), ...flow.map(e => ({...e, session_id: "b"})),
+      {...entry, session_id: "c"}, event("creator_entered", {session_id: "old"}),
+      event("cv_generated", {session_id: "b", created_at: "2025-01-02T00:00:00Z"}),
+    ]))).toEqual({ entered: 3, started: 2, role: 2, deferred: 2, submitted: 2, generated: 1, failed: 1 });
+  });
   it("recorre visita → creación → checkout → pago confirmado → descarga", () => {
     const stages = ["landing_viewed", "creator_entered", "form_step_completed", "cv_generated", "preview_viewed", "checkout_viewed", "payment_clicked", "checkout_email_opened", "guest_email_submitted", "payment_started", "payment_completed", "download_completed"];
     const events = stages.map((name, index) => event(name, {

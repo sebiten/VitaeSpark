@@ -113,6 +113,13 @@ describe("entrada explícita por plantilla", () => {
     expect(props.cvData).toEqual(previewDraft.generatedCv);
     expect(sessionStorage.getItem(SKILLS_TOOL_TRANSFER_KEY)).toBeNull();
   });
+  it("retomar un ejemplo sin generar no crea una referencia de compra", async () => {
+    sessionStorage.setItem(CREATE_DRAFT_KEY, JSON.stringify({ ...previewDraft, flowStep: "form", generatedCv: undefined }));
+    await mount({ initialTemplate: "operative-ats", initialRole: "Ayudante de mina" });
+    await click("Continuar borrador");
+    expect(parseStoredCreateDraft(sessionStorage.getItem(CREATE_DRAFT_KEY))?.purchaseKey).toBeUndefined();
+    expect(host.querySelector("[data-form]")?.textContent).toContain("Administrativa");
+  });
   it.each(["pendingCvId", "purchaseKey"])("impide reiniciar cuando existe %s", async field => {
     const raw = JSON.stringify({ ...previewDraft, [field]: "550e8400-e29b-41d4-a716-446655440000" });
     sessionStorage.setItem(CREATE_DRAFT_KEY, raw);

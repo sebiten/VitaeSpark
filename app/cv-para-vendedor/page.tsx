@@ -57,6 +57,7 @@ export default function CvParaVendedorPage() {
       sections={[
         {
           title: "Ejemplo completo de CV: vendedor/a de comercio",
+          exampleRole: "Vendedor/a de comercio",
           paragraphs: [
             "Modelo ficticio para adaptar. Reemplaza los campos entre corchetes y conserva solo actividades, formación y habilidades reales. Elimina cualquier sección que no corresponda.",
             "[Nombre y apellido] · Vendedor/a de comercio · [Ciudad] · [Teléfono] · [Correo profesional].",

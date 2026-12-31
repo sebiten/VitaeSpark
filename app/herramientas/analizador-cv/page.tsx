@@ -15,7 +15,8 @@ export const metadata = buildMetadata({
 const questions = [
   ["¿Qué revisa el analizador de CV?", "Busca un correo, títulos de secciones, fechas y ejemplos de tareas. Si indicás un puesto o pegás un aviso, compara palabras con tu currículum. Puede pasar por alto sinónimos o títulos poco habituales."],
   ["¿Cómo sé si mi PDF se puede leer en un ATS?", "Abrí el texto extraído en el informe y revisá que el cargo, las fechas y las tareas queden juntos. Si hay columnas mezcladas, probá un diseño de una sola columna. Cada sistema procesa los archivos de manera diferente. Ningún resultado garantiza pasar un filtro."],
-  ["¿Qué pasa con mi archivo?", "El PDF se lee en tu navegador. Si pedís ayuda de la IA, enviamos a OpenAI el fragmento que escribas en ese paso. Si elegís copiar secciones al creador, se guardan como borrador en esta pestaña."],
+  ["¿Cómo adapto mi CV a una vacante?", "Pegá los requisitos junto con tu CV. Después de analizarlo, pasá al creador y revisá las coincidencias en el paso 2. Si hay coincidencias, la IA las prioriza al redactar el perfil y ordenar tus habilidades y logros."],
+  ["¿Qué pasa con mi archivo?", "El PDF se lee en tu navegador. Para la revisión opcional con IA, enviamos a OpenAI el fragmento que escribas. Si pasás al creador, el borrador y el aviso quedan en esta pestaña. Al generar el CV se envían tus datos y hasta diez términos coincidentes. El aviso completo queda en el navegador."],
   ["¿Puedo revisar un CV de Word o una imagen?", "Desde Word, exportá el documento a PDF o pegá el texto. Si el archivo es un escaneo, primero convertí la imagen a texto. La herramienta no realiza reconocimiento óptico."],
   ["¿Cuánto cuesta?", "El informe es gratuito. La ayuda de IA tiene un límite diario. Si después usás el creador, podés revisar tu nuevo CV sin costo y pagar una sola vez para descargar el PDF final."],
 ];
@@ -34,7 +35,7 @@ export default function AnalyzerPage() {
       <header className="lg:sticky lg:top-28">
         <p className="flex items-center gap-2 text-sm font-medium text-[#C4B5FD]"><ScanText size={18} /> Gratis · Sin registro</p>
         <h1 className="mt-4 text-balance text-[clamp(2.25rem,5vw,4.5rem)] font-semibold leading-[1.04] tracking-[-0.055em]">Analizador de CV</h1>
-        <p className="mt-4 max-w-md text-pretty leading-7 text-white/75 sm:text-lg">Descubrí qué le falta a tu currículum antes de enviarlo. Revisá el texto y comparalo con la oferta que te interesa.</p>
+        <p className="mt-4 max-w-md text-pretty leading-7 text-white/75 sm:text-lg">Compará tu currículum con una oferta de empleo. Descubrí qué podés destacar y adaptá tu CV a esa vacante en el creador.</p>
         <ul className="mt-7 hidden space-y-4 text-sm text-white/75 lg:block">
           {["Revisá el orden de lectura del PDF", "Detectá secciones y fechas difíciles de identificar", "Mejorá un fragmento con IA si lo necesitás"].map(item =>
             <li className="flex items-center gap-3" key={item}><Check className="size-4 text-violet-300" />{item}</li>)}

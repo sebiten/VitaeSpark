@@ -5,6 +5,7 @@ import dynamic from "next/dynamic";
 import { track } from "@vercel/analytics";
 import { Button } from "@/components/ui/button";
 import type { RespuestaCV } from "@/lib/types/cv";
+import { contactLines, CVSchema } from "@/lib/schemas/cv";
 import {
   ShieldCheck,
   Loader2,
@@ -44,6 +45,14 @@ import {
   normalizeCheckoutEmail,
   type CheckoutUser,
 } from "@/lib/guest-checkout";
+
+// A touch device can be wider than 640px in landscape. Keep native PDF gestures in the dialog.
+const inlinePdfQuery = "(min-width: 640px) and (pointer: fine)";
+
+const MobilePdfPreview = dynamic(() => import("./pdf/MobilePdfPreview"), {
+  ssr: false,
+  loading: () => <Loader2 className="mx-auto animate-spin" />,
+});
 
 const PDFViewerPane = dynamic(() => import("./pdf/PDFViewerPane"), {
   ssr: false,
@@ -183,6 +192,7 @@ const checkoutCopy = {
 
 type Props = {
   cvData: RespuestaCV["cv"];
+  onCompleteDetails: (cv: RespuestaCV["cv"]) => void;
   template: string;
   onBack: () => void;
   pendingCvId: string | null;
@@ -204,6 +214,7 @@ type Props = {
 
 export default function CVPreviewStepPurple({
   cvData,
+  onCompleteDetails,
   template,
   onBack,
   pendingCvId,
@@ -220,11 +231,14 @@ export default function CVPreviewStepPurple({
   language,
   initialCountryCode,
 }: Props) {
+  const needsDetails = !cvData.nombre.trim() || !cvData.contacto.length;
   const [loading, setLoading] = useState(false);
   const [loadingPayPal, setLoadingPayPal] = useState(false);
   const [mobilePreviewOpen, setMobilePreviewOpen] = useState(false);
   const [mobilePdfView, setMobilePdfView] = useState(false);
-  const [canRenderInlinePreview, setCanRenderInlinePreview] = useState(false);
+  const [canRenderInlinePreview, setCanRenderInlinePreview] = useState(
+    () => typeof window !== "undefined" && window.matchMedia(inlinePdfQuery).matches,
+  );
   const [guestEmailOpen, setGuestEmailOpen] = useState(false);
   const [guestEmail, setGuestEmail] = useState("");
   const [guestEmailError, setGuestEmailError] = useState("");
@@ -451,7 +465,7 @@ export default function CVPreviewStepPurple({
   }, []);
 
   useEffect(() => {
-    const mediaQuery = window.matchMedia("(min-width: 640px)");
+    const mediaQuery = window.matchMedia(inlinePdfQuery);
     const syncPreviewMode = () => {
       setCanRenderInlinePreview(mediaQuery.matches);
       if (mediaQuery.matches) setMobilePreviewOpen(false);
@@ -493,7 +507,7 @@ export default function CVPreviewStepPurple({
   }, [currentUser, language, template]);
 
   useEffect(() => {
-    if (checkoutViewedTracked.current || typeof IntersectionObserver === "undefined") {
+    if (needsDetails || checkoutViewedTracked.current || typeof IntersectionObserver === "undefined") {
       return;
     }
     const observer = new IntersectionObserver(
@@ -520,7 +534,7 @@ export default function CVPreviewStepPurple({
       observer.observe(element);
     });
     return () => observer.disconnect();
-  }, [currentUser, language, template]);
+  }, [currentUser, language, template, needsDetails]);
 
   const paymentInProgress = loading || loadingPayPal || preparingGuestCheckout;
   const paymentUnavailable =
@@ -531,7 +545,9 @@ export default function CVPreviewStepPurple({
   const primaryPayment = paypalIsPrimary ? PRICING.paypal : PRICING.mercadoPago;
   const primaryPaymentPrice = primaryPayment.label;
   const primaryProvider = paypalIsPrimary ? "PayPal" : "Mercado Pago";
-  const primaryPaymentCta = !showDirectCheckout
+  const primaryPaymentCta = needsDetails
+    ? language === "en" ? "Add my details" : "Completar mis datos"
+    : !showDirectCheckout
     ? language === "en" ? "Sign in to pay" : "Ingresar para pagar"
     : language === "en" ? "Pay and unlock PDF" : "Pagar y desbloquear PDF";
   const mobileCta = paymentInProgress
@@ -558,6 +574,12 @@ export default function CVPreviewStepPurple({
   };
 
   const requestPayment = (method: "mercado_pago" | "paypal") => {
+    if (needsDetails) {
+      requestAnimationFrame(() => {
+        document.getElementById(cvData.nombre ? "preview-contact" : "preview-name")?.focus();
+      });
+      return;
+    }
     if (paymentUnavailable || checkoutInFlight.current || preparingGuestRef.current) return;
     recordAnalyticsEvent({ event_name: "payment_clicked", stage: "checkout", payment_provider: method, template, language, is_guest: !currentUser || currentUser.isAnonymous, cv_id: pendingCvId ?? undefined });
     track("Checkout Payment Clicked", { method, template, language, ...getLandingAttribution() });
@@ -639,7 +661,7 @@ export default function CVPreviewStepPurple({
   };
 
   return (
-    <div className="mx-auto w-full max-w-6xl space-y-3 sm:space-y-6 overflow-x-hidden pb-[calc(8rem+env(safe-area-inset-bottom))] sm:pb-0">
+    <div className={`mx-auto w-full max-w-6xl space-y-3 sm:space-y-6 ${canRenderInlinePreview ? "" : "pb-[calc(8rem+env(safe-area-inset-bottom))]"}`}>
       <div className="mx-auto max-w-[340px] space-y-2 text-left sm:max-w-none sm:text-center">
         <h2 className="text-[1.65rem] font-bold leading-tight text-white sm:text-3xl">
           <span className="sm:hidden">{language === "en" ? "Review your resume" : "Revisá tu CV"}</span>
@@ -653,72 +675,62 @@ export default function CVPreviewStepPurple({
 
       <div className="grid min-w-0 items-start gap-6 lg:grid-cols-[minmax(0,1fr)_420px]">
         <div className="relative min-w-0 overflow-hidden rounded-2xl border border-white/10 bg-[#2A2A2D] shadow-2xl shadow-black/30 sm:bg-white">
-          <div className="flex items-center justify-between gap-1 border-b border-white/10 bg-[#15151A] px-2 py-1 text-white sm:hidden">
-            <button type="button" disabled={paymentInProgress} onClick={onBack} className="inline-flex min-h-11 items-center gap-1.5 rounded-lg px-2 text-xs font-semibold focus-visible:ring-2 focus-visible:ring-[#A78BFA]">
-              <ArrowLeft className="size-4" />
-              {language === "en" ? "Edit details" : "Editar datos"}
-            </button>
-            <button type="button" disabled={paymentInProgress} onClick={onChangeTemplate} className="inline-flex min-h-11 items-center gap-1.5 rounded-lg px-2 text-xs font-semibold text-[#C4B5FD] focus-visible:ring-2 focus-visible:ring-[#A78BFA]">
-              <Palette className="size-4" />
-              {copy.changeTemplate}
-            </button>
-          </div>
+          {!canRenderInlinePreview && (
+            <>
+              <div className="flex items-center justify-between gap-1 border-b border-white/10 bg-[#15151A] px-2 py-1 text-white">
+                <button type="button" disabled={paymentInProgress} onClick={onBack} className="inline-flex min-h-11 items-center gap-1.5 rounded-lg px-2 text-xs font-semibold focus-visible:ring-2 focus-visible:ring-[#A78BFA]">
+                  <ArrowLeft className="size-4" />
+                  {language === "en" ? "Edit details" : "Editar datos"}
+                </button>
+                <button type="button" disabled={paymentInProgress} onClick={onChangeTemplate} className="inline-flex min-h-11 items-center gap-1.5 rounded-lg px-2 text-xs font-semibold text-[#C4B5FD] focus-visible:ring-2 focus-visible:ring-[#A78BFA]">
+                  <Palette className="size-4" />
+                  {copy.changeTemplate}
+                </button>
+              </div>
+              <div className="grid grid-cols-2 gap-2 bg-[#15151A] px-2 pb-2">
+                <button
+                  type="button"
+                  onClick={() => { setMobilePdfView(false); setMobilePreviewOpen(true); }}
+                  className="inline-flex h-12 items-center justify-center gap-2 rounded-xl border border-white/15 bg-[#111113] px-1 text-sm font-bold text-white shadow-lg shadow-black/25 transition hover:bg-[#1C1C22]"
+                >
+                  <Maximize2 className="h-4 w-4" />
+                  {copy.viewCv}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => { setMobilePdfView(true); setMobilePreviewOpen(true); }}
+                  className="inline-flex h-12 items-center justify-center rounded-xl border border-white/15 bg-[#111113] px-1 text-sm font-bold text-white transition hover:bg-[#1C1C22]"
+                >
+                  {language === "en" ? "View PDF layout" : "Ver diseño PDF"}
+                </button>
+              </div>
+            </>
+          )}
           <div
-            className="relative mx-auto h-[min(62dvh,540px)] min-h-[320px] w-full max-w-full overflow-y-auto sm:aspect-[1/1.414] sm:h-auto sm:min-h-0 sm:overflow-hidden"
-            tabIndex={canRenderInlinePreview ? undefined : 0}
+            className={canRenderInlinePreview ? "relative flex aspect-[1/1.414] w-full overflow-hidden" : "w-full"}
             role="region"
             aria-label={language === "en" ? "Resume preview" : "Vista previa del CV"}
-            style={{
-              display: "flex",
-              alignItems: "center",
-              justifyContent: "center",
-            }}
           >
-            {canRenderInlinePreview ? (
-              renderTemplate
-            ) : (
-              <div className="h-full w-full">
-                <MobileCvPreview cv={cvData} template={template} language={language} />
-              </div>
+            {canRenderInlinePreview ? renderTemplate : (
+              <MobileCvPreview cv={cvData} template={template} language={language} />
             )}
           </div>
-          <div className="pointer-events-none absolute bottom-0 left-0 right-0 hidden bg-gradient-to-t from-black/80 via-black/55 to-transparent px-4 pb-4 pt-12 text-center sm:block">
-            <p className="hidden text-sm font-medium text-white sm:block">
-              {language === "en"
-                ? "Swipe to preview the resume"
-                : "Desliza con el dedo para ver todo el CV"}
-            </p>
-            <p className="hidden text-xs text-white/80 sm:mt-1 sm:block">
-              {copy.protectedText}
-            </p>
-          </div>
-        </div>
-
-        <div className="-mt-3 space-y-3 sm:hidden">
-          <p className="text-center text-xs text-white/60">
-            {language === "en" ? "Scroll through your resume to review every section." : "Desliza dentro del CV para revisar todas las secciones."}
-          </p>
-          <div className="grid grid-cols-2 gap-2">
-          <button
-            type="button"
-            onClick={() => { setMobilePdfView(false); setMobilePreviewOpen(true); }}
-            className="inline-flex h-12 items-center justify-center gap-2 rounded-xl border border-white/15 bg-[#111113] px-3 text-sm font-bold text-white shadow-lg shadow-black/25 transition hover:bg-[#1C1C22]"
-          >
-            <Maximize2 className="h-4 w-4" />
-            {copy.viewCv}
-          </button>
-          <button
-            type="button"
-            onClick={() => { setMobilePdfView(true); setMobilePreviewOpen(true); }}
-            className="inline-flex h-12 items-center justify-center rounded-xl border border-white/15 bg-[#111113] px-3 text-sm font-bold text-white transition hover:bg-[#1C1C22]"
-          >
-            {language === "en" ? "View PDF layout" : "Ver diseño PDF"}
-          </button>
-          </div>
+          {canRenderInlinePreview && (
+            <div className="pointer-events-none absolute bottom-0 left-0 right-0 bg-gradient-to-t from-black/80 via-black/55 to-transparent px-4 pb-4 pt-12 text-center">
+              <p className="hidden text-sm font-medium text-white sm:block">
+                {language === "en"
+                  ? "Scroll to review the full resume"
+                  : "Desplazate para revisar todo el CV"}
+              </p>
+              <p className="hidden text-xs text-white/80 sm:mt-1 sm:block">
+                {copy.protectedText}
+              </p>
+            </div>
+          )}
         </div>
 
         <Dialog open={mobilePreviewOpen} onOpenChange={setMobilePreviewOpen}>
-          <DialogContent className="fixed inset-0 left-0 top-0 z-50 flex h-[100dvh] w-screen max-w-none translate-x-0 translate-y-0 flex-col gap-0 overflow-hidden rounded-none border-0 bg-[#0F0F10] p-0 text-white shadow-none sm:hidden [&>button]:hidden">
+          <DialogContent className="fixed inset-0 left-0 top-0 z-50 flex h-[100dvh] w-screen max-w-none translate-x-0 translate-y-0 flex-col gap-0 overflow-hidden rounded-none border-0 bg-[#0F0F10] p-0 text-white shadow-none sm:max-w-none [&>button]:hidden">
             <DialogTitle className="sr-only">{copy.protectedTitle}</DialogTitle>
             <DialogDescription className="sr-only">
               {language === "en"
@@ -726,9 +738,9 @@ export default function CVPreviewStepPurple({
                 : "Revisa tu CV generado antes de pagar la descarga."}
             </DialogDescription>
 
-            <div className="z-20 shrink-0 border-b border-white/10 bg-[#111113]/95 px-4 py-3 backdrop-blur">
-              <div className="mb-3 flex items-center justify-between gap-3">
-                <div>
+            <div className="z-20 shrink-0 border-b border-white/10 bg-[#111113]/95 px-4 py-3 backdrop-blur [@media(max-height:500px)]:flex [@media(max-height:500px)]:justify-between [@media(max-height:500px)]:py-1">
+              <div className="mb-3 [@media(max-height:500px)]:mb-0 flex items-center justify-between gap-3">
+                <div className="[@media(max-height:500px)]:hidden">
                   <p className="text-sm font-semibold">{copy.protectedTitle}</p>
                   <p className="mt-0.5 text-xs text-white/65">
                     {copy.protectedText}
@@ -753,11 +765,9 @@ export default function CVPreviewStepPurple({
               </div>
             </div>
 
-            <div className="min-h-0 flex-1 overflow-auto overscroll-contain bg-[#2A2A2D] px-3 py-4">
+            <div key={mobilePdfView ? "pdf" : "reading"} className="min-h-0 flex-1 overflow-y-auto overscroll-contain bg-[#2A2A2D] px-3 py-4">
               {mobilePdfView ? (
-                <div className="mx-auto h-full min-h-[400px] w-full overflow-hidden rounded-xl bg-white">
-                  {renderTemplate}
-                </div>
+                <MobilePdfPreview cv={cvData} template={template} language={language} />
               ) : (
                 <div className="mx-auto w-full max-w-lg overflow-hidden rounded-xl bg-white">
                   <MobileCvPreview cv={cvData} template={template} language={language} />
@@ -800,7 +810,7 @@ export default function CVPreviewStepPurple({
           className="scroll-mt-24 min-w-0 border-white/10 bg-[#15151A] text-white shadow-2xl shadow-black/30"
         >
           <CardContent className="space-y-4 p-4 sm:p-5">
-            <div className="hidden flex-wrap items-center justify-between gap-2 sm:flex">
+            <div className={canRenderInlinePreview ? "flex flex-wrap items-center justify-between gap-2" : "hidden"}>
               <button
                 type="button"
                 disabled={paymentInProgress}
@@ -822,6 +832,12 @@ export default function CVPreviewStepPurple({
               </button>
             </div>
 
+            {needsDetails && (
+              <PreviewDetails cv={cvData} en={language === "en"} onSave={updated => {
+                onCompleteDetails(updated);
+                window.scrollTo({ top: 0, behavior: "instant" });
+              }} />
+            )}
             <div className="rounded-[1.5rem] border border-white/10 bg-[#111115] p-4 sm:p-5">
               <div className="flex items-start gap-3">
                 <div className="flex h-10 w-10 flex-shrink-0 items-center justify-center rounded-2xl bg-[#7C3AED]/16 text-[#C4B5FD] ring-1 ring-[#7C3AED]/25">
@@ -922,7 +938,7 @@ export default function CVPreviewStepPurple({
               </div>
             ) : null}
 
-            {showDirectCheckout ? (
+            {needsDetails ? null : showDirectCheckout ? (
               <div data-checkout-offer className="flex flex-col gap-2.5">
               {!paypalIsPrimary ? <>
               <Button
@@ -1179,11 +1195,15 @@ export default function CVPreviewStepPurple({
         </DialogContent>
       </Dialog>
 
-      <div data-checkout-offer className="fixed inset-x-0 bottom-0 z-40 border-t border-white/10 bg-[#101013]/95 px-4 pb-[calc(0.75rem+env(safe-area-inset-bottom))] pt-3 shadow-2xl shadow-black/40 backdrop-blur sm:hidden">
+      <div data-checkout-offer className={canRenderInlinePreview ? "hidden" : "fixed inset-x-0 bottom-0 z-40 border-t border-white/10 bg-[#101013]/95 px-4 pb-[calc(0.75rem+env(safe-area-inset-bottom))] pt-3 shadow-2xl shadow-black/40 backdrop-blur"}>
         <div className="mx-auto max-w-md space-y-2">
           <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-1">
-            <strong className="text-base tabular-nums text-white">{primaryPaymentPrice}</strong>
-            <span className="text-xs text-white/75">{copy.singlePayment} · {copy.noSubscription}</span>
+            <span className="text-xs text-white/75">
+              <strong className="text-base tabular-nums text-white">{primaryPaymentPrice}</strong> · {copy.singlePayment}
+            </span>
+            <a href="#checkout-panel" className="-my-2 inline-flex min-h-10 items-center text-xs font-semibold text-[#C4B5FD] underline underline-offset-4">
+              {language === "en" ? "Payment options" : "Opciones de pago"}
+            </a>
           </div>
           {checkoutRecoveryUrl ? (
             <a href={checkoutRecoveryUrl} className="flex min-h-12 items-center justify-center rounded-xl border border-amber-300/40 text-sm font-semibold text-amber-100">
@@ -1205,7 +1225,7 @@ export default function CVPreviewStepPurple({
                 <LockKeyhole className="size-4 shrink-0" />
               )}
               <span>{mobileCta}</span>
-              {showDirectCheckout && !paymentUnavailable && (
+              {showDirectCheckout && !needsDetails && !paymentUnavailable && (
                 <span className="shrink-0 border-l border-white/35 pl-2 text-xs font-medium">{primaryProvider}</span>
               )}
             </button>
@@ -1213,5 +1233,44 @@ export default function CVPreviewStepPurple({
         </div>
       </div>
     </div>
+  );
+}
+
+function PreviewDetails({ cv, en, onSave }: {
+  cv: RespuestaCV["cv"];
+  en: boolean;
+  onSave: Props["onCompleteDetails"];
+}) {
+  const [error, setError] = useState("");
+  const field = "mt-1.5 block w-full scroll-mb-40 rounded-xl border border-white/20 bg-white/5 px-3 py-3 text-base outline-none focus:border-violet-300";
+  return (
+    <form className="space-y-3 rounded-2xl border border-violet-300/25 bg-violet-400/[0.06] p-4 text-sm"
+      onSubmit={event => {
+        event.preventDefault();
+        const data = new FormData(event.currentTarget);
+        const nombre = String(data.get("nombre") ?? "").trim();
+        const contacto = contactLines(String(data.get("contacto") ?? ""));
+        if (!CVSchema.shape.nombre.safeParse(nombre).success || !CVSchema.shape.contacto.safeParse(contacto).success) {
+          setError(en ? "Enter your name and 1–8 contact lines of up to 240 characters each." : "Ingresá tu nombre y de 1 a 8 líneas de contacto de hasta 240 caracteres cada una.");
+          return;
+        }
+        onSave({ ...cv, nombre, contacto });
+      }}>
+      <h3 className="text-lg font-semibold">{en ? "Personalize your resume" : "Completá tu CV"}</h3>
+      <p className="leading-5 text-white/70">{en
+        ? "Add your details before payment. You can review the result without generating again."
+        : "Agregá tus datos antes de pagar. Vas a poder revisar cómo quedan sin volver a generar el CV."}</p>
+      <label className="block">{en ? "Full name" : "Nombre completo"}
+        <input id="preview-name" name="nombre" className={field} autoComplete="name" required maxLength={120} defaultValue={cv.nombre} />
+      </label>
+      <label className="block">{en ? "Email or phone" : "Correo o teléfono"}
+        <textarea id="preview-contact" name="contacto" className={field} required maxLength={1200} rows={2}
+          defaultValue={cv.contacto.join("\n")} placeholder={en ? "One contact per line" : "Un dato por línea"} />
+      </label>
+      {error && <p role="alert" className="text-rose-200">{error}</p>}
+      <button type="submit" className="min-h-12 w-full rounded-full bg-[#F6F2EA] px-4 font-semibold text-[#111113]">
+        {en ? "Update preview" : "Actualizar vista previa"}
+      </button>
+    </form>
   );
 }

@@ -56,6 +56,7 @@ export default function CvParaVendedorSinExperienciaPage() {
       sections={[
         {
           title: "Ejemplo completo de CV: vendedor/a — perfil inicial",
+          exampleRole: "Vendedor/a",
           paragraphs: [
             "Modelo ficticio para adaptar. Reemplaza los campos entre corchetes y conserva solo actividades, formación y habilidades reales. Elimina cualquier sección que no corresponda.",
             "[Nombre y apellido] · Vendedor/a — perfil inicial · [Ciudad] · [Teléfono] · [Correo profesional].",

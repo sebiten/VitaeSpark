@@ -1,6 +1,7 @@
 import { ANALYTICS_EVENT_LABELS, isGuestAnalyticsEvent } from "@/lib/analytics-diagnostics";
 import type { ClientAnalyticsEventName } from "@/lib/analytics-event-policy";
-import { matchesConfirmedPayment, reconcileFunnel, sessionProgression, sessionTimelines, type CheckoutAttempt } from "@/lib/analytics-funnel";
+import { creatorProgress, matchesConfirmedPayment, reconcileFunnel, sessionProgression, sessionTimelines, type CheckoutAttempt } from "@/lib/analytics-funnel";
+import { vacancyConversions } from "@/lib/vacancy-conversions";
 import { getCheckoutInsight } from "@/lib/checkout-insight";
 import React from "react";
 import Link from "next/link";
@@ -347,6 +348,7 @@ export default async function AdminDashboardPage({
   const attempts = ((checkoutSessions ?? []) as CheckoutAttempt[]).filter(a => a.profile_id !== user.id && (!a.attribution?.session_id || !adminSessionIds.has(a.attribution.session_id)));
   const currentObservedEvents = observedEvents.filter(event => isInRange(event.created_at, since30Days, now));
   const reconciliation = reconcileFunnel(currentObservedEvents, currentPayments, attempts);
+  const vacancy = vacancyConversions(currentObservedEvents, currentPayments);
   const currentAttemptCount = attempts.filter(a => isInRange(a.created_at, since30Days, now)).length;
   const visitToCreator = sessionProgression(currentEvents, "landing_viewed", "creator_entered");
   const creatorToGenerated = sessionProgression(currentEvents, "creator_entered", "cv_generated");
@@ -354,6 +356,7 @@ export default async function AdminDashboardPage({
   const clickToCheckout = sessionProgression(currentEvents, "payment_clicked", "payment_started");
   const paidToDownload = sessionProgression(currentEvents, "payment_completed", "download_completed");
   const timelines = sessionTimelines(currentObservedEvents);
+  const progress = creatorProgress(timelines);
   const diagnosticError = paymentsError || analyticsError || attemptsError;
   const diagnosticTruncated = (eventCount ?? 0) > rawEvents.length || (paymentCount ?? 0) > rawPayments.length || (attemptCount ?? 0) > (checkoutSessions?.length ?? 0);
 
@@ -648,6 +651,52 @@ export default async function AdminDashboardPage({
             <FunnelRow label="Pago atribuido → descarga solicitada" value={formatPercent(paidToDownload.rate)} helper={paidToDownload.converted + " / " + paidToDownload.total + " sesiones"} />
           </div>
           <p className="mt-3 text-xs text-white/50">Las nuevas etapas se miden desde su despliegue. No se reconstruyen visitas a partir de clics históricos. Ausencia de eventos indica último punto observado, no prueba abandono ni fallo del proveedor.</p>
+          <h3 className="mt-7 text-lg font-semibold">Antes de generar el CV · 30 días</h3>
+          <p className="mt-1 text-sm text-white/65">Sesiones del nuevo formulario desde su publicación. Cada etapa requiere haber alcanzado la anterior.</p>
+          <div className="mt-3 grid gap-px sm:grid-cols-2">
+            {([
+              ["Entrada → interacción", progress.entered, progress.started],
+              ["Interacción → puesto confirmado", progress.started, progress.role],
+              ["Puesto → envío de trayectoria", progress.role, progress.submitted],
+              ["Envío → CV generado", progress.submitted, progress.generated],
+            ] as const).map(([label, total, next]) =>
+              <FunnelRow key={label} label={label} value={total ? formatPercent(100 * next / total) : "—"}
+                helper={next + " / " + total + " sesiones · " + (total - next) + " sin avance registrado"} />)}
+          </div>
+          <p className="mt-2 text-xs leading-5 text-white/60">
+            {progress.deferred} sesiones dejaron datos personales para después. {progress.failed} registraron un error de generación sin éxito posterior.
+            Las entradas incluyen reaperturas de borradores.
+          </p>
+          <h3 className="mt-7 text-lg font-semibold">Adaptación a vacantes · 30 días</h3>
+          <div className="my-3 grid gap-px sm:grid-cols-2">
+            <FunnelRow label="Informe con aviso → copiar al creador"
+              value={vacancy.analyzer.reports ? formatPercent(100 * vacancy.analyzer.imports / vacancy.analyzer.reports) : "—"}
+              helper={vacancy.analyzer.imports + " / " + vacancy.analyzer.reports + " sesiones"} />
+            <FunnelRow label="Copia al creador → envío con aviso"
+              value={vacancy.analyzer.imports ? formatPercent(100 * vacancy.analyzer.submitted / vacancy.analyzer.imports) : "—"}
+              helper={vacancy.analyzer.submitted + " / " + vacancy.analyzer.imports + " sesiones"} />
+          </div>
+          <p className="mt-1 text-sm text-white/65">Sesiones únicas desde el envío del formulario. Las tasas de vista previa y pago se calculan sobre los envíos de cada grupo.</p>
+          <div className="mt-3 overflow-x-auto">
+            <table className="w-full whitespace-nowrap text-right text-sm tabular-nums">
+              <thead className="text-white/65">
+                <tr>{["Solicitud", "Envíos", "CV generados", "Vista previa", "Clic en pagar", "Checkout", "Pago confirmado"].map(title =>
+                  <th scope="col" key={title} className="px-3 py-2 font-medium first:text-left">{title}</th>)}</tr>
+              </thead>
+              <tbody>{vacancy.rows.map(row => {
+                const rate = (count: number) => row.submitted ? count + " · " + formatPercent(100 * count / row.submitted) : "—";
+                return <tr key={row.mode} className="border-t border-white/10 [&>*]:px-3 [&>*]:py-3">
+                  <th scope="row" className="text-left font-medium">{{tailored: "Con coincidencias", general: "Sin aviso", unmatched: "Aviso sin coincidencias"}[row.mode]}</th>
+                  <td>{row.submitted}</td><td>{row.generated}</td><td>{rate(row.previewed)}</td>
+                  <td>{row.clicked}</td><td>{row.checkout}</td><td>{rate(row.paid)}</td>
+                </tr>;
+              })}</tbody>
+            </table>
+          </div>
+          <p className="mt-2 text-xs leading-5 text-white/60">
+            Solo envíos etiquetados desde el despliegue. Se excluyeron {vacancy.mixed} sesiones con más de una modalidad.
+            Se cuentan pagos aprobados vinculados al checkout del mismo CV y sesión. La comparación es descriptiva y puede reflejar diferencias entre los usuarios.
+          </p>
           <details className="mt-5">
             <summary className="cursor-pointer">Recorridos por sesión ({timelines.length})</summary>
             {timelines.map(timeline => <details key={timeline.sessionId} className="mt-3 border-t border-white/10 pt-3">

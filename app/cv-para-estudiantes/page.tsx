@@ -55,6 +55,7 @@ export default function CvParaEstudiantesPage() {
       sections={[
         {
           title: "Ejemplo completo de CV: estudiante de [carrera] — postulación a pasantía",
+          exampleRole: "Estudiante en busca de pasantía",
           paragraphs: [
             "Modelo ficticio para adaptar. Reemplaza los campos entre corchetes y conserva solo actividades, formación y habilidades reales. Elimina cualquier sección que no corresponda.",
             "[Nombre y apellido] · Estudiante de [carrera] — postulación a pasantía · [Ciudad] · [Teléfono] · [Correo profesional].",
