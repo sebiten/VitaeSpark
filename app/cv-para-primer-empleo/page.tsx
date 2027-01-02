@@ -117,7 +117,7 @@ export default function CvParaPrimerEmpleoPage() {
         {
           question: "¿Es distinto de un CV sin experiencia?",
           answer:
-            "Estan muy relacionados, pero primer empleo suele apuntar a una necesidad más concreta y transaccional de búsqueda laboral.",
+            "Podés buscar tu primer empleo formal y ya tener experiencia en un negocio familiar o una práctica. Indicá en qué contexto hiciste esas tareas. Si nunca trabajaste, empezá por tus estudios, habilidades y disponibilidad.",
         },
         {
           question: "¿Qué poner en experiencia si busco mi primer empleo?",
@@ -131,6 +131,8 @@ export default function CvParaPrimerEmpleoPage() {
         },
       ]}
       relatedLinks={[
+        { href: "/cv-para-estudiantes", title: "Currículum de estudiante", description: "Mostrá proyectos y horarios compatibles con tus estudios." },
+        { href: "/cv-para-mineria", title: "Primer CV para minería", description: "Usá el modelo de ayudante de mina y adaptá las prácticas de taller a los requisitos del aviso." },
         { href: "/curriculum-vitae-ejemplo", title: "Más ejemplos completos de CV", description: "Compara modelos con y sin experiencia y adapta sus secciones a tus antecedentes." },
         {
           href: "/cv-atencion-al-cliente-sin-experiencia",

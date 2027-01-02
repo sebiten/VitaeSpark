@@ -2,9 +2,9 @@ import { BlogArticlePage } from "@/components/seo/BlogArticlePage";
 import { buildMetadata } from "@/lib/seo";
 
 export const metadata = buildMetadata({
-  title: "Cómo Adaptar tu CV a una Vacante Específica",
+  title: "Cómo adaptar tu CV a una vacante con un ejemplo",
   description:
-    "Aprende cómo adaptar tu CV a una vacante para mejorar relevancia, claridad y posibilidades de conseguir entrevistas.",
+    "Compará tu currículum con un aviso de empleo y ajustá el perfil y las habilidades. Mirá el antes y después de una postulación administrativa.",
   path: "/blog/como-adaptar-tu-cv-a-una-vacante",
   keywords: [
     "como adaptar tu cv a una vacante",
@@ -20,29 +20,31 @@ export default function ComoAdaptarTuCvAUnaVacantePage() {
     <BlogArticlePage
       path="/blog/como-adaptar-tu-cv-a-una-vacante"
       datePublished="2025-04-12"
+      dateModified="2027-01-02"
       title="Cómo adaptar tu CV a una vacante sin rehacerlo por completo"
-      description="Aprende como adaptar tu CV a una vacante para mejorar relevancia, claridad y posibilidades de conseguir entrevistas."
-      intro="Adaptar el CV a una vacante es una de las prácticas que más impacto puede tener en tus postulaciones. No se trata de inventar una versión nueva cada vez, sino de hacer ajustes inteligentes."
+      description="Aprendé a elegir qué tareas, herramientas y palabras del aviso conviene destacar en tu perfil. Incluye un ejemplo de antes y después."
+      intro="Guardá una copia de tu currículum y elegí dos tareas centrales de la oferta. Buscá cuándo hiciste algo parecido y escribí primero la que mejor puedas explicar en una entrevista."
       sections={[
         {
-          title: "Empieza por el puesto y las palabras clave",
+          title: "Ejemplo de adaptación a una vacante de auxiliar administrativo",
           paragraphs: [
-            "Lo primero es entender que esta buscando realmente la vacante: herramientas, responsabilidades, tipo de rol y nivel de experiencia.",
-            "Esa lectura te permite decidir que partes de tu CV conviene acercar más a esa necesidad.",
+            "El aviso pide atención a proveedores, registro de facturas en Excel y manejo de SAP. En tu CV figura «Tareas generales de oficina».",
+            "Antes de editar, anotá con qué herramientas trabajabas y qué hacías cuando recibías una factura. Si usabas Excel y correo, podés escribir «Registré facturas en Excel y respondí por correo las consultas de proveedores sobre documentación pendiente».",
+            "Si nunca usaste SAP, omitilo. Para esa misma oferta podrías destacar en habilidades «Registro de facturas, Excel y atención a proveedores» y dejar otras tareas de oficina para el final.",
           ],
         },
         {
-          title: "Prioriza experiencias y habilidades relevantes",
+          title: "Cómo ordenar la experiencia sin cambiar el cargo",
           paragraphs: [
-            "No todo tu recorrido tiene que tener el mismo peso. Al adaptar el CV, lo más útil es destacar primero las experiencias que más dialogan con la oferta.",
-            "Eso hace que el documento se sienta más orientado y menos genérico.",
+            "Si tu último puesto fue de recepcionista, conservá ese cargo y sus fechas. Para la oferta administrativa empezá por el registro de facturas y las consultas de proveedores. Después mencioná la recepción de visitas.",
+            "Si más tarde te postulás a una clínica, usá otra copia. En esa versión pueden ir primero la agenda de turnos y la atención telefónica a pacientes, siempre que hayan sido parte de tu trabajo.",
           ],
         },
         {
-          title: "Ajusta el perfil profesional",
+          title: "Cómo ajustar el perfil profesional",
           paragraphs: [
-            "El perfil es uno de los bloques más fáciles de adaptar y uno de los que más cambia la lectura general. Ajustar esas primeras lineas ya puede mejorar bastante la relevancia del CV.",
-            "No hace falta exagerar: basta con alinear mejor el foco del resumen.",
+            "Para el mismo ejemplo, un perfil breve sería «Recepcionista con experiencia en registro de facturas en Excel y atención a proveedores. Busco un puesto de auxiliar administrativo para trabajar con documentación de compras».",
+            "Volvé a leer el aviso y ubicá en tu experiencia una tarea que respalde cada afirmación del perfil. Si solo conocés una herramienta por un curso, explicá en formación qué ejercicio resolviste con ella.",
           ],
         },
       ]}
@@ -50,12 +52,12 @@ export default function ComoAdaptarTuCvAUnaVacantePage() {
         {
           question: "¿Debo cambiar el CV para cada postulación?",
           answer:
-            "No siempre, pero si conviene ajustar las vacantes que más te importan o donde tienes mejor encaje.",
+            "Podés reutilizar el CV si las tareas coinciden. Cambiá el orden de los ejemplos cuando cambien las prioridades de la oferta.",
         },
         {
           question: "¿Esto ayuda también para ATS?",
           answer:
-            "Sí. Un CV más alineado con la vacante suele tener mejor relevancia en procesos automatizados.",
+            "Usar los términos del aviso cuando describen tus tareas facilita identificarlas en el texto. Cada proceso de selección es distinto y no hay garantía de pasar un filtro.",
         },
         {
           question: "¿Puedo adaptarlo rápido si ya tengo una buena base?",
@@ -64,6 +66,7 @@ export default function ComoAdaptarTuCvAUnaVacantePage() {
         },
       ]}
       relatedLinks={[
+        { href: "/herramientas/analizador-cv", title: "Compará tu PDF con una vacante", description: "Pegá el aviso para revisar coincidencias y detectar qué información falta en tu CV." },
         {
           href: "/curriculum-ats",
           title: "Currículum ATS",

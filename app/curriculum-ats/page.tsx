@@ -100,6 +100,8 @@ export default function CurriculumAtsPage() {
         },
       ]}
       relatedLinks={[
+        { href: "/comparar/cv-ats-vs-cv-convencional", title: "CV ATS y convencional, lado a lado", description: "Compará una y dos columnas con la misma experiencia y comprobá qué datos importa el portal." },
+        { href: "/glosario/que-es-ats-curriculum", title: "Qué significa ATS", description: "Entendé qué hace un sistema de seguimiento de candidatos al recibir tu currículum." },
         { href: "/herramientas/analizador-cv", title: "Analizar mi CV gratis", description: "Revisá el orden del texto extraído de tu PDF y las secciones detectadas." },
         {
           href: "/cv-para-atencion-al-cliente",

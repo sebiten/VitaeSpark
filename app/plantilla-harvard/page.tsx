@@ -82,6 +82,8 @@ export default function PlantillaHarvardPage() {
         },
       ]}
       relatedLinks={[
+        { href: "/comparar/cv-harvard-vs-cv-tradicional", title: "Harvard o tradicional", description: "Mirá dónde ubicar el perfil y la formación si tenés poca experiencia." },
+        { href: "/comparar/plantilla-harvard-vs-moderna", title: "Harvard o moderna", description: "Compará la distribución de la información antes de elegir una plantilla." },
         {
           href: "/",
           title: "Crear CV online",

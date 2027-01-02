@@ -2,7 +2,7 @@ import { MarketingPage } from "@/components/seo/MarketingPage";
 import { buildMetadata } from "@/lib/seo";
 
 export const metadata = buildMetadata({
-  title: "CV ATS vs. CV convencional: diferencias y ejemplos",
+  title: "CV ATS vs. CV tradicional con ejemplos comparados",
   description:
     "Compará un CV ATS y uno convencional con los mismos datos. Mirá los ejemplos de una y dos columnas y elegí el formato para un portal de empleo o un envío por correo.",
   path: "/comparar/cv-ats-vs-cv-convencional",
@@ -93,7 +93,7 @@ export default function CvAtsVsConvencionalPage() {
       ctaLabel="Crear mi CV"
       eyebrow="Comparación"
       title="CV ATS vs. CV convencional: qué formato elegir"
-      description="Si el portal completa tus datos al subir el CV, usá secciones claras y revisá los campos importados. Si lo enviás por correo, priorizá que se vean el puesto, la empresa y las fechas de un vistazo."
+      description="¿Una o dos columnas? Compará el mismo currículum en ambos formatos. Si un portal importa tus datos, empezá con una columna y verificá qué hizo con las fechas y el puesto."
       intro={[
         "Un ATS es un sistema que ayuda a gestionar postulaciones. Un CV convencional también puede funcionar en esos sistemas si los datos de cada empleo se leen juntos y el texto se puede seleccionar.",
         "Ningún formato garantiza avanzar. La ventaja de una estructura clara es que reduce errores de lectura y facilita la revisión posterior por parte de una persona.",
@@ -110,19 +110,16 @@ export default function CvAtsVsConvencionalPage() {
       ]}
       steps={[
         {
-          title: "Identificá las palabras clave del puesto",
-          description:
-            "Revisá la oferta laboral y extraé las habilidades, herramientas y términos que aparecen. Esos conceptos deben estar en tu CV de forma natural.",
+          title: "Leé las instrucciones del aviso",
+          description: "Si piden un formato de archivo específico, usalo. El diseño se elige después.",
         },
         {
-          title: "Usá títulos de sección estándar",
-          description:
-            "El ATS espera encontrar secciones como 'Experiencia Laboral', 'Educación', 'Habilidades'. Evitá títulos creativos o informales que el sistema no pueda interpretar.",
+          title: "Probá el orden de lectura",
+          description: "Copiá el texto en un editor. Fijate si los datos del lateral interrumpen una experiencia.",
         },
         {
-          title: "Descargá en formato compatible",
-          description:
-            "VitaeSpark genera PDFs optimizados para lectura ATS. Descargá tu CV y verificá que se lea correctamente antes de enviarlo.",
+          title: "Revisá la importación",
+          description: "Compará los campos completados por el portal con el archivo original y corregí las diferencias.",
         },
       ]}
       sections={[
@@ -133,6 +130,14 @@ export default function CvAtsVsConvencionalPage() {
           ],
           content: <FormatComparison />,
           link: { href: "/herramientas/analizador-cv", label: "Comprobar cómo se lee mi PDF gratis" },
+        },
+        {
+          title: "Cómo detectar si se mezclan las columnas de tu CV",
+          paragraphs: [
+            "Tomá el empleo de Ana en el ejemplo. Una lectura ordenada sería «Recepcionista · Clínica Sur · Mar 2023 – Abr 2025 · Coordiné turnos por teléfono».",
+            "Si al copiar el contenido aparece «Recepcionista · Bachiller en Economía · Clínica Sur · 2022», la formación se intercaló con el trabajo. Probá mover los estudios debajo de la experiencia, exportá otra vez y repetí la prueba.",
+            "La prueba con texto puede revelar un problema de orden. La comprobación más útil es revisar qué cargo, empresa y período importó el portal donde vas a postularte.",
+          ],
         },
         {
           title: "Qué es un CV preparado para ATS",
@@ -179,6 +184,7 @@ export default function CvAtsVsConvencionalPage() {
         },
       ]}
       relatedLinks={[
+        { href: "/comparar/cv-harvard-vs-cv-tradicional", title: "CV Harvard o tradicional", description: "Compará la organización de las secciones en dos diseños concretos." },
         {
           href: "/curriculum-ats",
           title: "Currículum ATS",

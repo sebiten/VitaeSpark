@@ -74,6 +74,7 @@ type MarketingPageProps = {
   exampleImage?: ExampleImage;
   prioritizeExample?: boolean;
   exampleLinkLabel?: string;
+  samplePdf?: { file: string; label: string };
   ctaLabel?: string;
   conversionGuidance?: {
     message: string;
@@ -155,6 +156,7 @@ export function MarketingPage({
   exampleImage,
   prioritizeExample = false,
   exampleLinkLabel = "Ver modelo completo en texto",
+  samplePdf,
   ctaLabel,
   conversionGuidance,
   offer,
@@ -276,6 +278,12 @@ export function MarketingPage({
                 </p>
               ) : null}
 
+              {samplePdf && (
+                <a href={`/cv-examples/${samplePdf.file}.pdf`} download
+                  className="mt-3 inline-flex min-h-11 items-center text-sm font-medium text-[#D8CAFF] underline underline-offset-4 hover:text-white">
+                  {samplePdf.label}
+                </a>
+              )}
               {offer ? <div className="mt-4">{offer}</div> : <CommercialOffer className="mt-4 text-sm leading-6 text-white/70" />}
             </div>
 

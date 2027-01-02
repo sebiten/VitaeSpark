@@ -102,9 +102,9 @@ export const blogPosts = [
   },
   {
     href: "/blog/habilidades-para-curriculum",
-    title: "Habilidades para curriculum: ejemplos",
+    title: "Habilidades para currículum por puesto",
     description:
-      "Que habilidades poner en tu CV segun el puesto, con ejemplos concretos.",
+      "Ejemplos para seis puestos y una guía para elegir habilidades en tu primer empleo.",
     category: "Habilidades",
     iconKey: "BadgeCheck",
   },
@@ -174,10 +174,10 @@ export const blogPosts = [
   },
   {
     href: "/blog/como-hacer-un-cv-para-programador",
-    title: "Como hacer un CV para programador",
+    title: "Cómo hacer un CV de programador junior con proyectos",
     description:
-      "Destaca stack, proyectos y criterio tecnico sin caer en listas vacias.",
-    category: "Tecnologia",
+      "Cómo presentar una app de turnos para puestos de frontend y backend, con ejemplos y enlaces a GitHub.",
+    category: "Tecnología",
     iconKey: "Code2",
   },
   {

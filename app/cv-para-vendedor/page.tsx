@@ -115,6 +115,7 @@ export default function CvParaVendedorPage() {
         },
       ]}
       relatedLinks={[
+        { href: "/cv-para-vendedor-sin-experiencia", title: "Primer CV de vendedor", description: "Mostrá ventas informales o actividades escolares sin inventar empleos." },
         { href: "/curriculum-vitae-ejemplo", title: "Más ejemplos completos de CV", description: "Compara modelos con y sin experiencia y adapta sus secciones a tus antecedentes." },
         {
           href: "/cv-para-atencion-al-cliente",

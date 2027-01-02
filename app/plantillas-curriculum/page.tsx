@@ -17,9 +17,9 @@ import { getBaseUrl } from "@/lib/seo";
 import { CV_TEMPLATES } from "@/lib/cv-templates";
 
 export const metadata = buildMetadata({
-  title: "Plantillas de Currículum Editables para Descargar en PDF | 2026",
+  title: "Plantillas de currículum editables para PDF",
   description:
-    `Compara plantillas de curriculum profesionales, editables desde tu perfil y listas para descargar en PDF con formato ATS. ${PRICING.copy.seoLine}`,
+    "Compará plantillas de CV Harvard, modernas y ATS. Elegí un diseño, editá el contenido y revisá la vista previa gratis. Descargá tu PDF con un pago único.",
   path: "/plantillas-curriculum",
   keywords: [
     "mejores plantillas de currículum vitae",
@@ -496,6 +496,12 @@ export default function PlantillasCurriculumPage() {
             </div>
           </div>
 
+          <nav aria-label="Comparar formatos de CV" className="mt-8 flex flex-wrap justify-center gap-x-6 gap-y-3 text-sm text-[#D8CAFF] underline underline-offset-4">
+            <Link href="/comparar/plantilla-harvard-vs-moderna">Plantilla Harvard o moderna</Link>
+            <Link href="/comparar/cv-harvard-vs-cv-tradicional">CV Harvard o tradicional</Link>
+            <Link href="/comparar/cv-ats-vs-cv-convencional">CV ATS o convencional</Link>
+            <Link href="/curriculum-vitae-pdf">Cómo preparar tu CV en PDF</Link>
+          </nav>
           <div className="mt-10 text-center">
             <TrackedCtaLink
               href="/crear"

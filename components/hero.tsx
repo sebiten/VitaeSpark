@@ -75,14 +75,15 @@ const templates = [
 ];
 
 const useCases = [
-  "Primer empleo",
-  "Atención al cliente",
-  "Administrativo",
-  "Recepcionista",
-  "Operario",
-  "Cajero",
-  "Repositor",
-  "Minería",
+  ["Primer empleo", "/cv-para-primer-empleo"],
+  ["Atención al cliente", "/cv-para-atencion-al-cliente"],
+  ["Administrativo", "/cv-para-administrativo"],
+  ["Recepcionista", "/cv-para-recepcionista"],
+  ["Operario", "/cv-para-operario"],
+  ["Cajero", "/cv-para-cajero"],
+  ["Repositor", "/cv-para-repositor"],
+  ["Limpieza", "/cv-para-limpieza"],
+  ["Programación", "/cv-para-programadores"],
 ];
 
 const faqQuestions = [
@@ -109,9 +110,11 @@ const faqQuestions = [
 ];
 
 const guideLinks = [
-  { href: "/cv-para-primer-empleo", title: "CV primer empleo" },
-  { href: "/cv-para-recepcionista", title: "CV recepcionista" },
-  { href: "/cv-para-administrativo", title: "CV administrativo" },
+  { href: "/curriculum-vitae-ejemplo", title: "Ejemplos de CV por puesto" },
+  { href: "/cv-atencion-al-cliente-sin-experiencia", title: "Atención al cliente sin experiencia" },
+  { href: "/cv-para-seguridad-sin-experiencia", title: "Primer CV de vigilante de seguridad" },
+  { href: "/cv-para-mineria", title: "CV para minería y ayudante de mina" },
+  { href: "/comparar/cv-ats-vs-cv-convencional", title: "CV ATS o convencional" },
   { href: "/blog/habilidades-para-curriculum", title: "Habilidades para CV" },
 ];
 
@@ -348,30 +351,25 @@ export default function Home() {
         <div className="mx-auto grid max-w-7xl gap-8 lg:grid-cols-[minmax(0,1fr)_380px] lg:items-start">
           <div>
             <h2 className="max-w-2xl text-balance text-3xl font-semibold tracking-[-0.045em] sm:text-5xl">
-              Hecho para casos reales.
+              Ejemplos de CV para tu puesto
             </h2>
             <p className="mt-4 max-w-xl text-base leading-8 text-[#D8D2C8]/64">
-              No todos necesitan el mismo CV. La estructura cambia según la
-              búsqueda, la experiencia y el tipo de puesto.
+              Elegí un puesto para ver cómo presentar tus tareas, redactar el perfil y elegir habilidades que puedas demostrar.
             </p>
 
             <div className="mt-8 flex flex-wrap gap-2.5">
-              {useCases.map((item) => (
-                <span
+              {useCases.map(([item, href]) => (
+                <Link href={href} prefetch={false}
                   key={item}
-                  className="rounded-full border border-[#F6F2EA]/10 bg-[#F6F2EA]/[0.04] px-4 py-2 text-sm text-[#F6F2EA]/76"
+                  className="inline-flex min-h-11 items-center rounded-full border border-[#F6F2EA]/15 bg-[#F6F2EA]/[0.04] px-4 py-2 text-sm text-[#F6F2EA]/85 hover:border-violet-300"
                 >
                   {item}
-                </span>
+                </Link>
               ))}
             </div>
           </div>
 
-          <motion.div
-            initial={{ opacity: 0, y: 24 }}
-            whileInView={{ opacity: 1, y: 0 }}
-            viewport={{ once: true, amount: 0.3 }}
-            transition={{ duration: 0.5 }}
+          <nav aria-label="Modelos y guías de currículum"
             className="rounded-[32px] border border-[#F6F2EA]/10 bg-[#18171C] p-5 shadow-[0_24px_64px_rgba(0,0,0,0.24)]"
           >
             <div className="mb-5 flex items-center gap-3">
@@ -379,9 +377,9 @@ export default function Home() {
                 <BookOpenCheck className="h-5 w-5" />
               </div>
               <div>
-                <p className="text-sm font-semibold">Guías por perfil</p>
+                <h2 className="text-sm font-semibold">Modelos y guías de currículum</h2>
                 <p className="text-xs text-[#D8D2C8]/46">
-                  Para empezar con mejor contexto
+                  Elegí un ejemplo para tu próxima postulación
                 </p>
               </div>
             </div>
@@ -390,6 +388,7 @@ export default function Home() {
                 <Link
                   key={guide.href}
                   href={guide.href}
+                  prefetch={false}
                   className="group flex items-center justify-between rounded-2xl border border-[#F6F2EA]/8 bg-black/18 px-4 py-3 text-sm text-[#F6F2EA]/74 transition hover:border-[#D7C8FF]/[0.22] hover:bg-[#7A5CFF]/10 hover:text-[#F6F2EA]"
                 >
                   {guide.title}
@@ -397,7 +396,7 @@ export default function Home() {
                 </Link>
               ))}
             </div>
-          </motion.div>
+          </nav>
         </div>
       </section>
 

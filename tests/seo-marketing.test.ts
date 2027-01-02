@@ -18,6 +18,8 @@ import FirstSecurityPage from "../app/cv-para-seguridad-sin-experiencia/page";
 import CustomerServicePage from "../app/cv-para-atencion-al-cliente/page";
 import FirstCustomerServicePage from "../app/cv-atencion-al-cliente-sin-experiencia/page";
 import FirstCvPage from "../app/curriculum-sin-experiencia/page";
+import DirectoryPage from "../app/curriculum-vitae-ejemplo/page";
+import { publicSeoRoutes } from "@/lib/seo-routes";
 import { existsSync } from "node:fs";
 import { resolve } from "node:path";
 
@@ -63,6 +65,25 @@ function render(page: ReturnType<typeof MiningPage>, prioritizeExample: boolean)
 }
 
 describe("professional SEO examples", () => {
+  it("enlaza cada modelo de puesto desde el directorio sin necesitar JavaScript", () => {
+    const root = render(DirectoryPage(), true);
+    const hrefs = [...root.querySelectorAll('nav[aria-label="Ejemplos por puesto"] a')].map(a => a.getAttribute("href"));
+    const positions = publicSeoRoutes.filter(path => path.startsWith("/cv-") && !["/cv-profesional", "/cv-para-primer-empleo"].includes(path));
+    expect(hrefs.sort()).toEqual(positions.sort());
+  });
+
+  it.each([[FirstSecurityPage, 1], [FirstCustomerServicePage, 1], [MiningPage, 2]] as const)(
+    "ofrece muestras PDF públicas separadas del CV personalizado en %s", (Page, expected) => {
+      const root = render(Page(), true);
+      const downloads = [...root.querySelectorAll("a[download]")];
+      expect(downloads).toHaveLength(expected);
+      for (const sample of downloads) {
+        const href = sample.getAttribute("href")!;
+        expect(href).toMatch(/^\/cv-examples\/cv-[a-z-]+\.pdf$/);
+        expect(existsSync(resolve("public", href.slice(1)))).toBe(true);
+      }
+    },
+  );
   it.each([
     [MiningPage, "Ayudante de mina", "operative-ats", "Preparé herramientas"],
     [CleaningPage, "Personal de limpieza de oficinas", "elegance", "Limpié oficinas"],

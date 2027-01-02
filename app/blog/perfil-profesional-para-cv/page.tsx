@@ -95,6 +95,8 @@ export default function PerfilProfesionalParaCvPage() {
         },
       ]}
       relatedLinks={[
+        { href: "/glosario/como-escribir-perfil-profesional", title: "Cómo empezar tu perfil", description: "Armá una presentación breve a partir del puesto y de una tarea real." },
+        { href: "/cv-para-seguridad-sin-experiencia", title: "Perfil laboral de vigilante sin experiencia", description: "Dos ejemplos para presentar cursos o voluntariados en una hoja de vida." },
         {
           href: "/blog/como-mejorar-mi-curriculum",
           title: "Cómo mejorar mi currículum",

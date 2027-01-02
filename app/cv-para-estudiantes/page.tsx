@@ -100,6 +100,8 @@ export default function CvParaEstudiantesPage() {
         },
       ]}
       relatedLinks={[
+        { href: "/cv-para-medicos", title: "CV médico para residencias y guardias", description: "Organizá rotaciones, prácticas y formación clínica por institución." },
+        { href: "/blog/como-hacer-un-cv-para-programador", title: "De proyecto académico a CV de programador", description: "Explicá tu aporte técnico cuando todavía no tenés experiencia laboral." },
         { href: "/curriculum-vitae-ejemplo", title: "Más ejemplos completos de CV", description: "Compara modelos con y sin experiencia y adapta sus secciones a tus antecedentes." },
         {
           href: "/curriculum-sin-experiencia",

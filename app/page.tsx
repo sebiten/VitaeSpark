@@ -3,9 +3,9 @@ import { PRICING } from "@/lib/pricing";
 import { buildMetadata, getBaseUrl } from "@/lib/seo";
 
 export const metadata = buildMetadata({
-  title: "Creador de CV Online Editable con IA | VitaeSpark",
+  title: "Crear CV online con IA y vista previa gratis | VitaeSpark",
   description:
-    `Crea tu CV online con IA, editalo desde tu perfil y descarga un PDF profesional. ${PRICING.copy.seoLine}`,
+    "Creá tu currículum con IA, elegí una plantilla y adaptalo a una oferta de empleo. Revisá y editá gratis la vista previa. Descargá el PDF con un pago único.",
   path: "/",
   keywords: [
     "creador de cv",

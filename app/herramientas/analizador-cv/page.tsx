@@ -44,7 +44,14 @@ export default function AnalyzerPage() {
       <CvAnalyzer />
     </div>
     <section className="mx-auto max-w-3xl border-t border-white/10 px-4 py-10 sm:px-6">
-      <h2 className="mb-5 text-2xl font-semibold tracking-tight">Cómo interpretar tu informe</h2>
+      <h2 className="mb-5 text-2xl font-semibold tracking-tight">Ejemplo de análisis de un CV y una oferta</h2>
+      <div className="space-y-3 text-base leading-7 text-white/75">
+        <p>Un aviso de recepción pide «agenda de turnos, Excel y atención telefónica». Tu CV dice «Organicé la agenda de turnos en Excel y atendí llamadas».</p>
+        <p>El informe detecta «agenda», «turnos» y «Excel». Puede marcar «atención telefónica» para revisar porque usaste otras palabras. Si refleja tu tarea, podés escribir «Atención telefónica a pacientes y gestión de la agenda de turnos en Excel».</p>
+        <p>Si el aviso también pide un programa que nunca usaste, dejalo fuera. Una palabra ausente puede indicar un sinónimo o un requisito que todavía no cumplís.</p>
+        <Link className="inline-block text-[#C4B5FD] underline underline-offset-4" href="/comparar/cv-ats-vs-cv-convencional">Comparar el orden de lectura de dos formatos de CV</Link>
+      </div>
+      <h2 className="mb-5 mt-10 text-2xl font-semibold tracking-tight">Cómo interpretar tu informe</h2>
       {questions.map(([q, a]) => <details key={q} className="group border-b border-white/10 py-4">
         <summary className="flex cursor-pointer list-none items-center justify-between gap-3 font-medium">{q}<ChevronDown className="size-4 shrink-0 group-open:rotate-180" /></summary>
         <p className="mt-3 text-sm leading-6 text-white/70">{a}</p>

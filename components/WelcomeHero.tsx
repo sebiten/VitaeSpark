@@ -1,7 +1,6 @@
 "use client";
 
 import { Sparkles } from "lucide-react";
-import { motion, useReducedMotion } from "motion/react";
 import Link from "next/link";
 import { FloatingRobot } from "./floating-robot";
 import HeroShowcase from "./HeroShowcase";
@@ -9,27 +8,6 @@ import { TrackedCtaLink } from "./seo/TrackedCtaLink";
 import { CommercialOffer } from "./CommercialOffer";
 
 export default function WelcomeHero() {
-  const reduceMotion = useReducedMotion();
-  const easeOut = [0.16, 1, 0.3, 1] as const;
-  const copyContainer = {
-    hidden: {},
-    show: {
-      transition: {
-        delayChildren: 0.02,
-        staggerChildren: 0.075,
-      },
-    },
-  };
-  const copyItem = {
-    hidden: { opacity: 0, y: 18, filter: "blur(6px)" },
-    show: {
-      opacity: 1,
-      y: 0,
-      filter: "blur(0px)",
-      transition: { duration: 0.58, ease: easeOut },
-    },
-  };
-
   return (
     <section className="relative isolate overflow-hidden bg-[#0C0C10] px-4 pb-12 pt-5 sm:px-6 sm:pb-14 sm:pt-7 lg:min-h-[calc(100dvh-64px)] lg:pb-10 lg:pt-8">
       <div className="pointer-events-none absolute inset-0 -z-10">
@@ -41,10 +19,7 @@ export default function WelcomeHero() {
       </div>
 
       <div className="mx-auto grid max-w-[1500px] items-center gap-5 sm:gap-8 lg:grid-cols-[minmax(0,0.76fr)_minmax(620px,1.24fr)] lg:gap-8 xl:gap-12">
-        <motion.div
-          initial={reduceMotion ? false : "hidden"}
-          animate="show"
-          variants={copyContainer}
+        <div
           className="relative z-10 max-w-3xl lg:pt-1"
         >
           <FloatingRobot
@@ -52,43 +27,30 @@ export default function WelcomeHero() {
             className="hero-robot -right-12 top-12 z-0 scale-110 border-[#8B5CF6]/20 bg-[#8B5CF6]/[0.075] text-[#D7C8FF]/[0.34] opacity-70 sm:hidden"
           />
 
-          <motion.div
-            variants={copyItem}
+          <div
             className="relative z-10 inline-flex items-center gap-2 rounded-full border border-[#E8DDFF]/[0.12] bg-[#F6F2EA]/[0.045] px-3 py-1.5 text-[11px] font-medium uppercase tracking-[0.18em] text-[#D7C8FF] shadow-[0_10px_30px_rgba(0,0,0,0.2)] backdrop-blur-xl"
           >
             <Sparkles className="h-3.5 w-3.5" />
             Documento guiado por IA
-          </motion.div>
+          </div>
 
           <div className="relative z-10 mt-7">
-            <motion.h1
-              variants={{
-                hidden: { opacity: 0, y: 26, filter: "blur(8px)" },
-                show: {
-                  opacity: 1,
-                  y: 0,
-                  filter: "blur(0px)",
-                  transition: { duration: 0.68, ease: easeOut },
-                },
-              }}
+            <h1
               className="max-w-[14ch] text-balance text-[3.75rem] font-semibold leading-[0.84] tracking-[-0.075em] text-[#F6F2EA] sm:text-[5rem] md:text-[5.8rem] lg:text-[6.9rem] xl:text-[7.45rem]"
             >
               CV con IA,
               <br />
               listo para postular
-            </motion.h1>
+            </h1>
           </div>
 
-          <motion.p
-            variants={copyItem}
+          <p
             className="relative z-10 mt-6 max-w-[35rem] text-pretty text-base leading-7 text-[#D8D2C8]/[0.76] sm:text-xl sm:leading-8"
           >
-            Contá qué hiciste con tus palabras. La IA ordena tus tareas y mejora
-            la redacción. Revisá el resultado y cambiá el diseño cuando quieras antes de pagar.
-          </motion.p>
+            Elegí el puesto y las tareas que hiciste. La IA redacta tu currículum y podés revisar la vista previa gratis antes de pagar por el PDF.
+          </p>
 
-          <motion.div
-            variants={copyItem}
+          <div
             className="relative z-10 mt-8 flex flex-col gap-3 sm:flex-row sm:items-center"
           >
             <TrackedCtaLink
@@ -106,16 +68,15 @@ export default function WelcomeHero() {
             >
               Analizar mi CV gratis
             </Link>
-          </motion.div>
+          </div>
 
-          <motion.div
-            variants={copyItem}
+          <div
             className="relative z-10 mt-5 max-w-[36rem] border-t border-[#F6F2EA]/[0.1] pt-4"
           >
 
             <CommercialOffer className="text-sm leading-6 text-[#D8D2C8]/80" />
-          </motion.div>
-        </motion.div>
+          </div>
+        </div>
 
         <HeroShowcase />
       </div>

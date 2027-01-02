@@ -19,7 +19,7 @@ const nextConfig: NextConfig = {
   async headers() {
     return [
       {
-        source: "/cv-examples/cv-ayudante-de-mina.pdf",
+        source: "/cv-examples/:name.pdf",
         headers: [{ key: "X-Robots-Tag", value: "noindex" }],
       },
       {

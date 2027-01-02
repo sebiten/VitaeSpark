@@ -9,7 +9,7 @@ export const metadata = buildMetadata({
   keywords: [
     "plantilla harvard vs moderna",
     "formato harvard vs moderno currículum",
-    "mejor plantilla cv 2026",
+    "qué plantilla de CV elegir",
     "plantilla cv formal vs creativa",
   ],
 });

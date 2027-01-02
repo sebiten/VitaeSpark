@@ -4,9 +4,9 @@ import { LandingOffer } from "@/components/seo/LandingOffer";
 import { buildMetadata } from "@/lib/seo";
 
 export const metadata = buildMetadata({
-  title: "CV para minería: modelo en PDF y ejemplo de ayudante de mina",
+  title: "CV para minería y ayudante de mina en PDF",
   description:
-    "Descarga el ejemplo gratuito de CV para ayudante de mina o copia el modelo en texto. Mira cómo presentar experiencia de taller, cursos y disponibilidad.",
+    "Descarga dos modelos de CV para ayudante de mina en PDF gratis. Elige el ejemplo de primer empleo o el de experiencia en taller y adapta tu perfil a la minera.",
   path: "/cv-para-mineria",
   keywords: [
     "cv para minería",
@@ -32,16 +32,20 @@ export default function CvParaMineriaPage() {
       prioritizeExample
       path="/cv-para-mineria"
       eyebrow="CV por profesión"
-      title="CV para minería: modelo y ejemplo para postular a una minera"
-      description="Descarga gratis el ejemplo de ayudante de mina en PDF. Para otros puestos, consulta los perfiles y tareas de planta, mantenimiento y campamento. La descarga de tu CV personalizado tiene un pago único."
+      title="CV para minería con y sin experiencia"
+      description="Elige el modelo de ayudante de mina que se acerca a tu experiencia. Uno parte de un trabajo en taller y el otro de prácticas escolares. Ambos ejemplos se descargan gratis."
       ctaLabel="Crear mi CV para minería"
       offer={
         <>
-          <LandingOffer />
           <a href="/cv-examples/cv-ayudante-de-mina.pdf" download
-            className="mt-3 inline-flex items-center py-2 text-sm font-medium text-[#C4B5FD] underline underline-offset-4">
-            Descargar ejemplo de ayudante de mina en PDF (gratis)
+            className="flex min-h-11 items-center text-sm font-medium text-[#D8CAFF] underline underline-offset-4">
+            Descargar CV de ayudante con experiencia en taller (PDF)
           </a>
+          <a href="/cv-examples/cv-ayudante-de-mina-primer-empleo.pdf" download
+            className="mb-3 flex min-h-11 items-center text-sm font-medium text-[#D8CAFF] underline underline-offset-4">
+            Descargar CV de ayudante para primer empleo (PDF)
+          </a>
+          <LandingOffer />
         </>
       }
       intro={[

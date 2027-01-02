@@ -2,9 +2,9 @@ import { MarketingPage } from "@/components/seo/MarketingPage";
 import { buildMetadata } from "@/lib/seo";
 
 export const metadata = buildMetadata({
-  title: "CV de vigilante de seguridad sin experiencia: ejemplo de hoja de vida",
+  title: "Hoja de vida de vigilante sin experiencia en PDF",
   description:
-    "Armá tu hoja de vida de vigilante sin experiencia con un ejemplo completo de CV, dos perfiles laborales y una guía para indicar cursos y turnos disponibles.",
+    "Descargá gratis un ejemplo de hoja de vida de vigilante sin experiencia. Adaptá el perfil laboral, la formación y los turnos para tu primer CV de seguridad.",
   path: "/cv-para-seguridad-sin-experiencia",
   keywords: [
     "cv para seguridad sin experiencia",
@@ -22,8 +22,9 @@ export default function CvParaSeguridadSinExperienciaPage() {
       ctaLabel="Crear mi CV de vigilante"
       path="/cv-para-seguridad-sin-experiencia"
       eyebrow="CV sin experiencia"
-      title="CV de vigilante de seguridad sin experiencia"
-      description="Adaptá este ejemplo de hoja de vida para tu primer puesto de vigilancia. Elegí un perfil según tu formación o voluntariado y detallá los turnos que podés cubrir."
+      title="Hoja de vida de vigilante de seguridad sin experiencia"
+      description="Para tu primer puesto de guardia o vigilante, destacá cómo verificás datos, anotás novedades y avisás al responsable. Copiá un perfil laboral según tu formación o descargá el ejemplo completo."
+      samplePdf={{ file: "cv-vigilante-sin-experiencia", label: "Descargar hoja de vida de ejemplo en PDF gratis" }}
       conversionCta={{
         title: "Creá tu propia hoja de vida de vigilante",
         description: "Empezá por tu formación, agregá una actividad que demuestre atención al detalle y revisá la vista previa de tu CV.",
@@ -85,6 +86,7 @@ export default function CvParaSeguridadSinExperienciaPage() {
         {
           title: "Perfil laboral de vigilante sin experiencia para adaptar",
           paragraphs: [
+            "Si todavía no hiciste un curso ni un voluntariado, podés usar una actividad de estudio. «Busco mi primer empleo como guardia de seguridad. En el taller escolar registré la entrega de materiales, comprobé las devoluciones y comuniqué faltantes al docente. Puedo cubrir turnos de tarde».",
             "«Busco mi primer puesto de vigilante. Durante [actividad real] comprobé la lista de asistentes, orienté a quienes llegaban y comuniqué las incidencias al responsable. Tengo disponibilidad para [turnos que podés cubrir]».",
             "Si tu antecedente más relevante es un curso, podés empezar así: «Completé [curso] en [institución]. Durante las prácticas aprendí a [tarea concreta]. Busco aplicar esa formación en un puesto inicial de vigilancia».",
           ],

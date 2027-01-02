@@ -2,9 +2,9 @@ import { BlogArticlePage } from "@/components/seo/BlogArticlePage";
 import { buildMetadata } from "@/lib/seo";
 
 export const metadata = buildMetadata({
-  title: "Habilidades para Currículum: Ejemplos y Que Poner",
+  title: "Habilidades para currículum por puesto con ejemplos",
   description:
-    "Aprende que habilidades poner en un currículum con ejemplos por puesto, habilidades técnicas, blandas y consejos para evitar listas genéricas.",
+    "Elegí qué habilidades poner en tu CV con ejemplos para 6 puestos. Incluye frases para demostrar cada habilidad y un modelo para tu primer empleo.",
   path: "/blog/habilidades-para-curriculum",
   keywords: [
     "habilidades para currículum",
@@ -20,36 +20,40 @@ export default function HabilidadesParaCurriculumPage() {
     <BlogArticlePage
       path="/blog/habilidades-para-curriculum"
       datePublished="2025-04-12"
-      dateModified="2026-08-09"
-      title="Habilidades para currículum: ejemplos y que poner en tu CV"
-      description="Aprende que habilidades poner en un currículum según el puesto, con ejemplos concretos para evitar listas genéricas y reforzar tu perfil."
-      intro="La sección de habilidades suele parecer fácil, pero muchas veces termina llena de frases demasiado amplias o poco útiles. Elegir bien que habilidades poner en un currículum puede ayudarte a alinear mejor tu perfil con la búsqueda laboral y a mostrar de forma rápida que sabes hacer."
+      dateModified="2027-01-02"
+      title="Qué habilidades poner en el currículum según el puesto"
+      description="Ejemplos de habilidades técnicas y personales para seis puestos, con una frase para mostrar cómo usaste cada una."
+      intro="Elegí una tarea que pida el aviso y pensá en una ocasión en que la hiciste. Si piden manejo de Excel, precisá qué sabés hacer. «Filtros y tablas dinámicas para resumir ventas» da más información que «informática»."
       sections={[
         {
-          title: "Qué habilidades poner en un currículum según el puesto",
+          title: "Ejemplos de habilidades para seis tipos de trabajo",
           paragraphs: [
-            "No todas las habilidades que tienes deben entrar en el CV. Conviene priorizar las que aporten más para el tipo de trabajo que buscas. Si apuntas a un rol administrativo, por ejemplo, probablemente importe más Excel, organización, carga de datos, herramientas de oficina y atención al detalle que otras capacidades más generales.",
-            "La selección siempre tiene que responder a una pregunta simple: esto ayuda a que entiendan mejor por que encajo en el puesto?",
+            "Atención al cliente · Escucha activa, registro de consultas y seguimiento. «Registré los pedidos por WhatsApp y avisé a cada cliente cuando su compra estuvo lista».",
+            "Administración · Excel, revisión de comprobantes y archivo digital. «Comparé importes de facturas con las órdenes de compra y marqué diferencias en una planilla».",
+            "Caja · Cobros, manejo de terminal de pago y cierre de caja. «Al cerrar el turno comparé los comprobantes de tarjeta con el resumen de la terminal».",
+            "Limpieza · Organización de recorridos, reposición de insumos y control de tareas. «Registré las salas terminadas y avisé qué productos había que reponer».",
+            "Operario · Control visual, lectura de órdenes y registro de producción. «Separé piezas con defectos visibles y anoté el lote para la revisión del supervisor».",
+            "Seguridad · Observación, control de accesos y comunicación de novedades. «Verifiqué las visitas autorizadas y entregué al relevo el registro de ingresos pendientes de salida».",
           ],
         },
         {
-          title: "Ejemplos de habilidades para currículum",
+          title: "Qué poner en habilidades si no tenés experiencia",
           paragraphs: [
-            "Para administrativo pueden sumar Excel, carga de datos, reportes, documentación y correo. Para atención al cliente: comunicación clara, CRM, resolución de consultas y seguimiento. Para operario: herramientas, seguridad, carga y descarga, control de calidad y trabajo por turnos.",
-            "Estos ejemplos funcionan mejor que una lista universal porque conectan las habilidades con tareas reales y permiten entender en que contexto las aplicaste.",
+            "Partí de una actividad real de clase, un voluntariado o una tarea familiar. Si organizaste una feria escolar, por ejemplo, podrías haber llevado una lista de materiales, coordinado horarios o respondido preguntas de los asistentes.",
+            "Una sección breve para ese ejemplo sería «Hojas de cálculo para registrar materiales, coordinación de horarios y atención al público». Conservá únicamente las tareas que realizaste.",
           ],
         },
         {
           title: "Cómo sacar habilidades de una oferta de trabajo",
           paragraphs: [
-            "Lee la vacante y separa tres tipos de información: tareas que vas a realizar, herramientas que piden y condiciones del puesto. Si la oferta menciona preparar reportes, usar Excel y atender proveedores, esas son señales más útiles que copiar adjetivos como dinamico o proactivo.",
+            "Lee la vacante y separa tres tipos de información: tareas que vas a realizar, herramientas que piden y condiciones del puesto. Si la oferta menciona preparar reportes, usar Excel y atender proveedores, esas son señales más útiles que copiar adjetivos como dinámico o proactivo.",
             "Elige solo habilidades que realmente puedas sostener con estudios, proyectos o experiencia. No necesitas coincidir con toda la oferta: alcanza con priorizar las capacidades más relevantes y explicar donde las aplicaste.",
           ],
         },
         {
           title: "Combina habilidades técnicas y blandas",
           paragraphs: [
-            "Las habilidades técnicas muestran herramientas, conocimientos o procesos concretos. Las habilidades blandas ayudan a completar el perfil, pero deben usarse con criterio. Frases como 'responsable' o 'proactivo' suelen quedar vacías si no estan respaldadas por experiencia o contexto.",
+            "Las habilidades técnicas muestran herramientas, conocimientos o procesos concretos. Las habilidades blandas ayudan a completar el perfil, pero deben usarse con criterio. Frases como 'responsable' o 'proactivo' suelen quedar vacías si no están respaldadas por experiencia o contexto.",
             "En general conviene que la parte técnica tenga bastante peso y que las habilidades blandas aparezcan solo cuando realmente aportan valor al tipo de rol.",
           ],
         },
@@ -70,7 +74,7 @@ export default function HabilidadesParaCurriculumPage() {
       ]}
       faqs={[
         {
-          question: "¿Cuantas habilidades conviene poner?",
+          question: "¿Cuántas habilidades conviene poner?",
           answer:
             "Las necesarias para mostrar ajuste con el puesto sin convertir la sección en una lista interminable. La calidad pesa más que la cantidad.",
         },
@@ -101,6 +105,8 @@ export default function HabilidadesParaCurriculumPage() {
         },
       ]}
       relatedLinks={[
+        { href: "/blog/habilidades-blandas-para-cv", title: "Habilidades blandas con ejemplos", description: "Explicá cómo resolviste un problema o coordinaste una tarea con otras personas." },
+        { href: "/cv-atencion-al-cliente-sin-experiencia", title: "Habilidades para atención al cliente", description: "Elegí ejemplos para mostrador o atención por chat según tu experiencia." },
         {
           href: "/herramientas/generador-habilidades-cv",
           title: "Generador gratuito de habilidades",

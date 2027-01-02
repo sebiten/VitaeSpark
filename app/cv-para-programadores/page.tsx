@@ -101,6 +101,7 @@ export default function CvParaProgramadoresPage() {
         },
       ]}
       relatedLinks={[
+        { href: "/blog/como-hacer-un-cv-para-programador", title: "Cómo presentar proyectos de programación", description: "Pasá de una lista de tecnologías a un proyecto con decisiones, pruebas y enlaces verificables." },
         { href: "/curriculum-vitae-ejemplo", title: "Más ejemplos completos de CV", description: "Compara modelos con y sin experiencia y adapta sus secciones a tus antecedentes." },
         {
           href: "/curriculum-ats",

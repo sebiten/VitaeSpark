@@ -101,6 +101,8 @@ export default function CurriculumSinExperienciaPage() {
         },
       ]}
       relatedLinks={[
+        { href: "/cv-para-seguridad-sin-experiencia", title: "Hoja de vida de vigilante sin experiencia", description: "Descargá una muestra y adaptá el perfil, la formación y los turnos." },
+        { href: "/cv-para-vendedor-sin-experiencia", title: "CV para ventas sin experiencia", description: "Mirá cómo describir pedidos y consultas de un emprendimiento familiar." },
         { href: "/curriculum-vitae-ejemplo", title: "Más ejemplos completos de CV", description: "Compara modelos con y sin experiencia y adapta sus secciones a tus antecedentes." },
         {
           href: "/cv-atencion-al-cliente-sin-experiencia",

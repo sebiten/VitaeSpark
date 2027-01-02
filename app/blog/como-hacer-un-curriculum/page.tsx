@@ -103,6 +103,7 @@ export default function ComoHacerUnCurriculumPage() {
         },
       ]}
       relatedLinks={[
+        { href: "/glosario/que-es-curriculum-vitae", title: "Partes del currículum vitae", description: "Revisá qué incluir en cada sección y qué datos podés omitir." },
         {
           href: "/cv-para-mineria",
           title: "Ejemplo de CV para minería",
